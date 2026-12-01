@@ -1,0 +1,1218 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Soins critiques Trousseau</title>
+<meta name="theme-color" content="#0f3d5e">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+  :root{
+    --bg:#f3f6f9; --card:#fff; --ink:#14212b; --muted:#5d6d7a; --line:#d9e1e8;
+    --accent:#0f3d5e; --accent2:#1f6fa8; --hl:#fff1a8; --soft:#e6f1fa;
+    --hdr:56px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --bg:#0f161c; --card:#18222b; --ink:#e7eef4; --muted:#93a4b2; --line:#2a3946;
+      --accent:#5fb0ea; --accent2:#5fb0ea; --hl:#6b5a12; --soft:#1d3244; }
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);
+    -webkit-tap-highlight-color:transparent}
+  .hidden{display:none !important}
+  header{position:fixed;top:0;left:0;right:0;z-index:10;background:#0f3d5e;color:#fff;
+    padding:env(safe-area-inset-top) 8px 0;height:calc(var(--hdr) + env(safe-area-inset-top));
+    display:flex;align-items:center;gap:6px}
+  header h1{font-size:1.1rem;margin:0;font-weight:700;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-left:6px}
+  .hbtn{background:none;border:0;color:#fff;font-size:1.5rem;width:44px;height:44px;border-radius:10px;cursor:pointer;flex-shrink:0}
+  .hbtn:active{background:rgba(255,255,255,.15)}
+  #view{padding-top:calc(var(--hdr) + env(safe-area-inset-top))}
+  main{max-width:640px;margin:0 auto;padding:14px 12px calc(24px + env(safe-area-inset-bottom))}
+
+  /* Accueil */
+  .home{display:grid;grid-template-columns:1fr;gap:14px;margin-top:10px}
+  .tile{display:flex;align-items:center;gap:16px;background:var(--card);border:1px solid var(--line);border-radius:18px;
+    padding:20px 18px;color:var(--ink);text-decoration:none;font-size:1.2rem;font-weight:650;cursor:pointer;width:100%;text-align:left}
+  .tile:active{background:var(--soft)}
+  .tile .ic{width:58px;height:58px;border-radius:16px;display:grid;place-items:center;flex-shrink:0;color:#fff}
+  .tile .ic svg{width:32px;height:32px}
+  .tile small{display:block;font-weight:400;font-size:.85rem;color:var(--muted);margin-top:3px}
+  .c1{background:#1f6fa8}.c2{background:#0b7a4b}.c3{background:#b4472c}.c4{background:#6b4fa0}.c5{background:#0e7c86}.c6{background:#a06a00}
+  .tile .ext{margin-left:auto;color:var(--muted);font-size:1.1rem;font-weight:400}
+  .foot{font-size:.75rem;color:var(--muted);text-align:center;margin-top:22px;line-height:1.5}
+
+  /* Protocoles */
+  .search{position:relative;margin-bottom:14px}
+  .search input{width:100%;font-size:1.05rem;padding:12px 40px 12px 42px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink)}
+  .search input:focus{outline:2px solid var(--accent2);border-color:transparent}
+  .search input::-webkit-search-cancel-button{-webkit-appearance:none;display:none}
+  .search .lens{position:absolute;left:13px;top:50%;transform:translateY(-50%);color:var(--muted);pointer-events:none}
+  .search .clr{position:absolute;right:4px;top:50%;transform:translateY(-50%);background:none;border:0;color:var(--muted);font-size:1.3rem;width:36px;height:36px;cursor:pointer}
+  .svc{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .svc button{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 12px;min-height:92px;
+    color:var(--ink);font-size:.98rem;font-weight:600;text-align:left;cursor:pointer;display:flex;flex-direction:column;justify-content:space-between;gap:8px}
+  .svc button:active{background:var(--soft)}
+  .svc button.all{grid-column:1 / -1;background:var(--accent);color:#fff;border-color:var(--accent);min-height:64px}
+  @media (prefers-color-scheme: dark){ .svc button.all{color:#0f161c} }
+  .svc .n{font-size:.8rem;font-weight:400;opacity:.75}
+  h2{font-size:.78rem;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);margin:18px 0 8px}
+  .list{display:flex;flex-direction:column;gap:8px}
+  .item{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;cursor:pointer;display:block;width:100%;text-align:left;color:var(--ink);font-size:1rem;text-decoration:none}
+  .item:active{background:var(--soft)}
+  .item .t{font-weight:600}
+  .item .m{font-size:.78rem;color:var(--muted);margin-top:4px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+  .tag{border:1px solid var(--line);border-radius:999px;padding:1px 8px;font-size:.72rem}
+  .tag.com{border-color:var(--accent2);color:var(--accent2)}
+  .snip{font-size:.85rem;color:var(--muted);margin-top:6px;line-height:1.4}
+  mark{background:var(--hl);color:inherit;border-radius:3px;padding:0 1px}
+  .empty{background:var(--card);border:1px dashed var(--line);border-radius:12px;padding:18px;color:var(--muted);text-align:center;font-size:.95rem}
+  .offline{display:flex;align-items:center;gap:10px;justify-content:space-between;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:18px;font-size:.85rem;color:var(--muted)}
+  .btn{border:0;background:var(--accent);color:#fff;border-radius:10px;padding:9px 12px;font-size:.9rem;font-weight:600;cursor:pointer;flex-shrink:0}
+  @media (prefers-color-scheme: dark){ .btn{color:#0f161c} }
+  .btn:disabled{opacity:.5}
+
+  /* Annuaire DECT */
+  .chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-bottom:12px;scrollbar-width:none}
+  .chips::-webkit-scrollbar{display:none}
+  .chip{flex-shrink:0;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:7px 12px;font-size:.88rem;cursor:pointer}
+  .chip.on{background:var(--accent);border-color:var(--accent);color:#fff}
+  @media (prefers-color-scheme: dark){ .chip.on{color:#0f161c} }
+  .dect{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+  .dect .who{flex:1;min-width:0}
+  .dect .nm{font-weight:600}
+  .dect .sub{font-size:.78rem;color:var(--muted);margin-top:2px}
+  .dect .num{font-size:1.45rem;font-weight:700;letter-spacing:1px;font-variant-numeric:tabular-nums;color:var(--accent2);flex-shrink:0}
+  .grp{font-size:.78rem;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);margin:16px 0 6px}
+  .grp.rub{font-size:.85rem;color:var(--ink);font-weight:700;margin-top:22px}
+  .unit{font-size:.8rem;font-weight:600;margin:12px 0 6px;padding-left:10px;border-left:4px solid hsl(var(--h) 55% 45%);color:hsl(var(--h) 45% 32%)}
+  .dect.t{background:linear-gradient(hsl(var(--h) 70% 50% / .09),hsl(var(--h) 70% 50% / .09)),var(--card);border-left:4px solid hsl(var(--h) 55% 50%)}
+  @media (prefers-color-scheme: dark){ .unit{color:hsl(var(--h) 60% 72%)} .dect.t{background:linear-gradient(hsl(var(--h) 60% 55% / .14),hsl(var(--h) 60% 55% / .14)),var(--card)} }
+
+  /* Calculateurs de scores */
+  .sc-item{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:8px}
+  .sc-item .lb{font-weight:600;font-size:.95rem;margin-bottom:6px}
+  .sc-item .hint{font-size:.78rem;color:var(--muted);margin:-2px 0 6px}
+  .sc-opts{display:flex;flex-direction:column;gap:6px}
+  .sc-opt{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:10px;padding:9px 11px;cursor:pointer;font-size:.93rem;background:var(--bg)}
+  .sc-opt.on{border-color:var(--accent2);background:var(--soft)}
+  .sc-opt input{width:18px;height:18px;flex-shrink:0;margin:0}
+  .sc-opt .pt{margin-left:auto;color:var(--muted);font-size:.8rem;font-variant-numeric:tabular-nums;flex-shrink:0}
+  .sc-num{display:flex;gap:8px;align-items:center}
+  .sc-num input{flex:1;font-size:1.1rem;padding:9px 11px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+  .sc-num span{color:var(--muted);font-size:.9rem}
+  .sc-res{position:sticky;bottom:0;margin:12px -12px 0;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:var(--card);border-top:1px solid var(--line);box-shadow:0 -4px 12px rgba(0,0,0,.08)}
+  .sc-res .tot{display:flex;align-items:baseline;gap:10px}
+  .sc-res .v{font-size:1.8rem;font-weight:800;font-variant-numeric:tabular-nums;color:var(--accent2)}
+  .sc-res .u{color:var(--muted);font-size:.9rem}
+  .sc-res .it{margin-top:4px;font-size:.92rem;font-weight:600}
+  .sc-res .miss{margin-top:4px;font-size:.8rem;color:var(--muted)}
+  .lvl-1{color:#0b7a4b}.lvl-2{color:#b07800}.lvl-3{color:#c0392b}
+  @media (prefers-color-scheme: dark){ .lvl-1{color:#4fd19a}.lvl-2{color:#f0c040}.lvl-3{color:#ff7b6b} }
+  .sc-ref{font-size:.75rem;color:var(--muted);margin-top:14px;line-height:1.4}
+  .sc-unit{display:flex;border:1px solid var(--line);border-radius:9px;overflow:hidden;flex-shrink:0}
+  .sc-unit button{border:0;background:transparent;color:var(--ink);padding:9px 8px;font-size:.8rem;cursor:pointer}
+  .sc-unit button.on{background:var(--accent);color:#fff}
+  @media (prefers-color-scheme: dark){ .sc-unit button.on{color:#0f161c} }
+  .sc-conv{font-size:.8rem;color:var(--muted);margin-top:6px;min-height:1em;font-variant-numeric:tabular-nums}
+  .sc-row{display:flex;gap:8px;margin-top:8px}
+  .sc-row > div{flex:1;min-width:0}
+  .sc-num input{min-width:0;width:100%}
+  .sc-row label.mini{display:block;font-size:.78rem;color:var(--muted);margin-bottom:3px}
+  .sc-chk{display:flex;align-items:center;gap:9px;margin-top:8px;font-size:.92rem;cursor:pointer}
+  .sc-chk input{width:20px;height:20px;margin:0}
+  .organs{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-top:8px}
+  .organ{border:1px solid var(--line);border-radius:8px;padding:5px 6px;font-size:.74rem;text-align:center;background:var(--bg)}
+  .organ b{display:block;font-size:1rem}
+  .organ.fail{border-color:#c0392b;background:rgba(192,57,43,.10)}
+  .sc-res .sub2{font-size:.85rem;margin-top:6px}
+  .sc-rr{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:2px 0}
+  .sc-rr .l{color:var(--muted);font-size:.88rem}
+  .sc-rr .rv{font-size:1.15rem;font-weight:800;color:var(--accent2);font-variant-numeric:tabular-nums;white-space:nowrap}
+  .sc-rr .rv small{font-size:.75rem;font-weight:600;color:var(--muted)}
+  .sc-res .sc-rr + .it{margin-top:0;margin-bottom:4px;font-size:.85rem}
+  .sc-res{max-height:45vh;overflow:auto}
+  .sc-reset{background:none;border:0;color:var(--accent2);font-size:.85rem;cursor:pointer;padding:4px 0}
+
+  /* Visionneuse PDF */
+  #viewer{position:fixed;inset:calc(var(--hdr) + env(safe-area-inset-top)) 0 0 0;background:#525659;display:flex;flex-direction:column}
+  .vbar{display:flex;gap:6px;align-items:center;padding:6px 8px;background:var(--card);border-bottom:1px solid var(--line);flex-wrap:wrap}
+  .vbar .sp{flex:1}
+  .vbar button,.vbar a{background:var(--bg);border:1px solid var(--line);color:var(--ink);border-radius:8px;min-width:38px;height:36px;padding:0 10px;font-size:1rem;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+  .vbar .pg{font-size:.85rem;color:var(--muted)}
+  .hits{display:flex;gap:6px;align-items:center;overflow-x:auto;padding:6px 8px;background:var(--soft);font-size:.8rem;color:var(--ink);white-space:nowrap}
+  .hits button{background:var(--card);border:1px solid var(--line);color:var(--ink);border-radius:999px;padding:3px 10px;font-size:.8rem;cursor:pointer}
+  #pages{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;padding:8px 0}
+  .page{margin:0 auto 8px;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.35);position:relative}
+  .page canvas{display:block;width:100%;height:100%}
+  .page .hlbox{position:absolute;background:rgba(255,213,0,.4);border-radius:2px;pointer-events:none}
+  .vmsg{color:#fff;text-align:center;padding:30px 16px}
+
+  /* Verrouillage */
+  .lock{position:fixed;inset:calc(var(--hdr) + env(safe-area-inset-top)) 0 0 0;z-index:20;background:var(--bg);overflow:auto}
+  .lockcard{max-width:420px;margin:40px auto 0;padding:24px 20px;background:var(--card);border:1px solid var(--line);border-radius:18px;text-align:center}
+  .lockcard img{border-radius:16px}
+  .lockcard h2{font-size:1.1rem;text-transform:none;letter-spacing:0;color:var(--ink);margin:12px 0 18px}
+  .lockcard label{display:block;text-align:left;font-size:.85rem;color:var(--muted);margin-bottom:4px}
+  .lockcard input[type=password],.lockcard input[type=text]{width:100%;font-size:1.15rem;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+  .lockcard .chk{display:flex;align-items:center;gap:8px;font-size:.92rem;color:var(--ink);margin:12px 0 16px}
+  .lockcard .chk input{width:18px;height:18px}
+  .lockinfo{font-size:.78rem;color:var(--muted);margin:10px 0 0}
+  .dev-svc{margin:0 0 14px}
+  .dev-svc h3{display:flex;justify-content:space-between;align-items:baseline;font-size:.95rem;margin:0 0 6px}
+  .dev-svc h3 small{font-weight:600;color:var(--muted)}
+  .dev-svc h3 small.plein{color:#b3261e}
+  .dev{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:9px 12px;margin-bottom:6px}
+  .dev .who{flex:1;min-width:0}
+  .dev .who b{display:block;font-size:.95rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .dev .who small{color:var(--muted);font-size:.78rem}
+  .dev button{border:1px solid #b3261e;color:#b3261e;background:none;border-radius:8px;padding:6px 10px;font-size:.82rem}
+  .dev button:disabled{opacity:.4}
+  .btn.big{width:100%;padding:13px;font-size:1.05rem}
+  .warn{color:#b4472c;font-size:.9rem;min-height:1.2em;margin:12px 0 0}
+  .linkbtn{display:block;margin:10px auto 0;background:none;border:0;color:var(--muted);font-size:.78rem;text-decoration:underline;cursor:pointer}
+
+  /* Applications intégrées */
+  .frame{position:fixed;inset:calc(var(--hdr) + env(safe-area-inset-top)) 0 0 0;border:0;width:100%;height:calc(100% - var(--hdr) - env(safe-area-inset-top));background:var(--bg)}
+</style>
+</head>
+<body>
+<header>
+  <button class="hbtn hidden" id="back" aria-label="Retour">‹</button>
+  <h1 id="title">Soins critiques Trousseau</h1>
+  <a class="hbtn hidden" id="ext" aria-label="Ouvrir à part" title="Ouvrir à part" target="_blank" rel="noopener" style="display:grid;place-items:center;text-decoration:none;font-size:1.2rem">↗</a>
+  <button class="hbtn hidden" id="homeBtn" aria-label="Accueil" style="font-size:1.25rem">⌂</button>
+</header>
+
+<div id="view"></div>
+
+<section id="lock" class="lock hidden">
+  <div class="lockcard">
+    <img src="icon-192.png" alt="" width="72" height="72">
+    <h2>Accès réservé</h2>
+    <label for="pwd">Mot de passe du service</label>
+    <input id="pwd" type="password" autocomplete="current-password" enterkeyhint="go">
+    <label for="devname" style="margin-top:12px">Votre nom <span style="font-weight:400">(visible par l'administrateur)</span></label>
+    <input id="devname" type="text" autocomplete="name" maxlength="60" placeholder="Dr …">
+    <label class="chk"><input type="checkbox" id="remember" checked> Rester connecté sur cet appareil</label>
+    <button class="btn big" id="unlock">Déverrouiller</button>
+    <p class="warn" id="lockmsg"></p>
+    <p class="lockinfo">Le nombre d'appareils autorisés est limité pour chaque service. La première connexion nécessite le réseau.</p>
+  </div>
+</section>
+
+<!-- Les applications intégrées restent chargées en mémoire : on ne perd pas sa saisie en revenant à l'accueil -->
+<iframe id="f-antibio" class="frame hidden" title="Antibiotiques réa"></iframe>
+<iframe id="f-debit" class="frame hidden" title="Débit"></iframe>
+
+<script>
+"use strict";
+// ---------------------------------------------------------------------------
+// Configuration
+// ---------------------------------------------------------------------------
+// Les deux applications autonomes, publiées sur le même site GitHub Pages.
+// Chemins relatifs : même origine → elles s'affichent dans l'application sans en sortir.
+const APPS = {
+  antibio: { titre: "Antibiotiques réa", url: "../antibio-rea/" },
+  debit:   { titre: "Débit",             url: "../doses-se/" }
+};
+const SERVICES = [
+  { id: "rea-chir", nom: "Réanimation chirurgicale" },
+  { id: "rea-ntb",  nom: "Réanimation neurotraumatologique et brûlés" },
+  { id: "rea-card", nom: "Réanimation cardiaque" },
+  { id: "sic",      nom: "Soins intensifs chirurgicaux" }
+];
+// Formulaire de non-admission en réanimation chirurgicale (Grist, ouvert hors de l'application)
+// Annuaire DECT : les catégories (unités) viennent des données, dans l'ordre du fichier source
+let DECT_CATS = [], DCAT = {};
+const slugify = t => norm(t).replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+const sansTitre = n => n.replace(/^(dre?|pre?)\.?\s+/i, "");
+const SVC = Object.fromEntries(SERVICES.map(s => [s.id, s]));
+const PDF_CACHE = "sct-pdf";
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmtDate = d => { if (!d) return ""; const p = String(d).split("-"); return p.length === 3 ? `${p[2]}/${p[1]}/${p[0]}` : p.length === 2 ? `${p[1]}/${p[0]}` : d; };
+
+// Normalisation caractère par caractère (minuscules, sans accents) : même longueur que le texte d'origine,
+// ce qui permet de surligner l'extrait original aux mêmes positions.
+function norm(s){
+  let o = "";
+  for (const ch of String(s)) {
+    let c = ch.normalize("NFD")[0].toLowerCase();
+    if (c.length !== ch.length) c = c.padEnd(ch.length, " ").slice(0, ch.length);
+    o += c;
+  }
+  return o;
+}
+const tokens = q => [...new Set(norm(q).split(/[^a-z0-9µœæ%.,/-]+/i).map(t => t.replace(/^[.,/-]+|[.,/-]+$/g, "")).filter(t => t.length >= 2))];
+
+// ---------------------------------------------------------------------------
+// Données des protocoles
+// ---------------------------------------------------------------------------
+let DATA = null;      // liste des protocoles (déchiffrée)
+let TEXTE = null;     // texte des PDF pour la recherche (déchiffré)
+let ENC = null;       // fichier chiffré des données communes
+async function fetchEnc(){
+  if (ENC) return ENC;
+  const r = await fetch("protocoles/donnees.enc.json", {cache: "no-cache"});
+  if (!r.ok) throw new Error("data");
+  ENC = await r.json();
+  return ENC;
+}
+async function loadData(){
+  if (DATA) return DATA;
+  const E = await fetchEnc();
+  const d = await decJSON(KEY, E);
+  DATA = { mise_a_jour: d.mise_a_jour, protocoles: d.protocoles, annuaire: d.annuaire || [] };
+  DECT_CATS = []; DCAT = {};
+  const HUES = [210, 150, 30, 330, 265, 185, 0, 95, 45];
+  for (const e of DATA.annuaire) {
+    const id = slugify(e.categorie);
+    if (!DCAT[id]) { DCAT[id] = { id, nom: e.categorie, unites: [] }; DECT_CATS.push(DCAT[id]); }
+    e.cat = id;
+    e.unite = e.unite || "";
+    if (e.unite && !DCAT[id].unites.includes(e.unite)) DCAT[id].unites.push(e.unite);
+    e.hue = e.unite ? HUES[DCAT[id].unites.indexOf(e.unite) % HUES.length] : null;
+    e._n = norm([e.nom, e.fonction, e.categorie, e.unite, e.numero].join(" "));
+  }
+  DATA.annuaire.sort((a, b) => sansTitre(a.nom).localeCompare(sansTitre(b.nom), "fr", {sensitivity: "base"}));
+  for (const p of DATA.protocoles) {
+    p.services = p.services || [];
+    p.commun = !!p.commun;
+    p._nt = norm(p.titre + " " + (p.mots_cles || ""));
+  }
+  DATA.protocoles.sort((a, b) => a.titre.localeCompare(b.titre, "fr", {sensitivity: "base"}));
+  TEXTE = {};
+  for (const [id, pages] of Object.entries(d.texte || {})) TEXTE[id] = { pages, npages: pages.map(norm) };
+  return DATA;
+}
+async function loadTexte(){ await loadData(); return TEXTE; }
+
+// ---------------------------------------------------------------------------
+// Chiffrement : AES-256-GCM.
+// Chaque mot de passe (un par service + administrateur) ouvre un « trousseau » (clé dérivée par PBKDF2-SHA256)
+// qui contient : la clé commune (protocoles, annuaire), la ou les clés de service (icônes et liens réservés,
+// services.enc.json) et la clé d'Antibio Réa.
+// Les trousseaux sont détenus par le serveur d'accès (acces.json → api), qui limite le nombre d'appareils par
+// service. Le téléphone n'envoie qu'un vérificateur dérivé du mot de passe et un jeton d'appareil aléatoire.
+// ---------------------------------------------------------------------------
+const KEYSTORE = "sctTrousseau", ABX_KEYSTORE = "antibioReaKey", DEVSTORE = "sctAppareil", NAMESTORE = "sctNom", CHECKSTORE = "sctControle";
+let ACCES = null;        // { salt, iter, api }
+let KEY = null;          // clé commune
+let CTX = null;          // { service, nom, tuiles: [...] }
+const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+const tob64 = u => btoa(String.fromCharCode(...new Uint8Array(u)));
+async function deriveRaw(pwd, saltB64, iter){
+  const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(pwd.normalize("NFC")), "PBKDF2", false, ["deriveBits"]);
+  return new Uint8Array(await crypto.subtle.deriveBits({name: "PBKDF2", salt: b64(saltB64), iterations: iter, hash: "SHA-256"}, base, 256));
+}
+async function verificateur(raw){   // SHA-256("sct-verif|" + clé) en hexadécimal
+  const pre = new TextEncoder().encode("sct-verif|"), u = new Uint8Array(pre.length + raw.length);
+  u.set(pre); u.set(raw, pre.length);
+  return [...new Uint8Array(await crypto.subtle.digest("SHA-256", u))].map(b => b.toString(16).padStart(2, "0")).join("");
+}
+function jetonAppareil(){
+  let j = null; try { j = localStorage.getItem(DEVSTORE); } catch {}
+  if (!j) {
+    const u = crypto.getRandomValues(new Uint8Array(32));
+    j = tob64(u).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+    try { localStorage.setItem(DEVSTORE, j); } catch {}
+  }
+  return j;
+}
+async function api(chemin, corps, ms = 12000){
+  if (!ACCES) ACCES = await getJSON("acces.json");
+  const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), ms);
+  try {
+    const r = await fetch(ACCES.api + chemin, {method: "POST", headers: {"content-type": "application/json"},
+      body: JSON.stringify({jeton: jetonAppareil(), ...corps}), signal: ctl.signal, cache: "no-store"});
+    let d = {}; try { d = await r.json(); } catch {}
+    return {status: r.status, ...d};
+  } finally { clearTimeout(t); }
+}
+const importKey = k => crypto.subtle.importKey("raw", b64(k), {name: "AES-GCM"}, false, ["decrypt"]);
+const decrypt = (key, iv, ct) => crypto.subtle.decrypt({name: "AES-GCM", iv}, key, ct);
+const decJSON = async (key, e) => JSON.parse(new TextDecoder().decode(await decrypt(key, b64(e.iv), b64(e.ct))));
+// fichier binaire chiffré : 12 octets d'IV puis le contenu chiffré
+async function decryptBin(buf){ const u = new Uint8Array(buf); return decrypt(KEY, u.slice(0, 12), u.slice(12)); }
+
+async function getJSON(url){
+  const r = await fetch(url, {cache: "no-cache"});
+  if (!r.ok) throw new Error("data");
+  return r.json();
+}
+// Ouvre les clés d'un trousseau déchiffré : clé commune + contenus des services autorisés
+async function applyTrousseau(t){
+  KEY = await importKey(t.k_common);
+  DATA = null; ENC = null;
+  await loadData();                                   // échoue si les clés ont été renouvelées
+  const S = await getJSON("services.enc.json");
+  const tuiles = [];
+  for (const [sid, k] of Object.entries(t.k_services || {})) {
+    const e = S.services?.[sid];
+    if (!e) continue;
+    try {
+      const cfg = await decJSON(await importKey(k), e);
+      for (const ti of cfg.tuiles || []) tuiles.push({...ti, service: cfg.nom});
+    } catch {}
+  }
+  CTX = { service: t.service, nom: t.nom, tuiles };
+  if (t.antibio_key) try { localStorage.setItem(ABX_KEYSTORE, t.antibio_key); } catch {}
+}
+function showLock(msg){
+  $("lock").classList.remove("hidden");
+  try { $("devname").value = localStorage.getItem(NAMESTORE) || ""; } catch {}
+  $("lockmsg").textContent = msg || "";
+  $("pwd").value = "";
+  setTimeout(() => $("pwd").focus(), 50);
+}
+let unlocking = false;
+async function tryUnlock(){
+  const pwd = $("pwd").value;
+  if (!pwd || unlocking) return;
+  unlocking = true;
+  try { await unlock(pwd); } finally { unlocking = false; }
+}
+async function unlock(pwd){
+  const msg = m => { $("lockmsg").textContent = m; };
+  msg("Vérification…");
+  const nom = $("devname").value.trim();
+  try { localStorage.setItem(NAMESTORE, nom); } catch {}
+  let raw, rep, t = null;
+  try { ACCES = await getJSON("acces.json"); }
+  catch { return msg("Données inaccessibles : vérifier la connexion."); }
+  raw = await deriveRaw(pwd, ACCES.salt, ACCES.iter);
+  try { rep = await api("/activer", {verif: await verificateur(raw), nom}); }
+  catch { return msg("Serveur d'accès injoignable : la première connexion nécessite le réseau."); }
+  if (rep.status === 401) return msg("Mot de passe incorrect.");
+  if (rep.status === 403 && rep.erreur === "quota")
+    return msg(`Nombre maximal d'appareils atteint pour ${rep.nom || "ce service"} (${rep.quota}). Demander à l'administrateur de libérer une place.`);
+  if (rep.status !== 200) return msg("Erreur du serveur d'accès (" + rep.status + ").");
+  try { t = await decJSON(await crypto.subtle.importKey("raw", raw, {name: "AES-GCM"}, false, ["decrypt"]), rep); }
+  catch { return msg("Erreur de déchiffrement."); }
+  try { await applyTrousseau(t); }
+  catch (e) { KEY = null; DATA = null; $("lockmsg").textContent = e.message === "data" ? "Données inaccessibles : vérifier la connexion." : "Erreur de déchiffrement."; return; }
+  if ($("remember").checked) try { localStorage.setItem(KEYSTORE, JSON.stringify(t)); } catch {}
+  try { localStorage.setItem(CHECKSTORE, String(Date.now())); } catch {}
+  $("lock").classList.add("hidden");
+  location.hash = "";
+  route();
+}
+function lockApp(msg, liberer = true){
+  if (liberer) api("/quitter", {}, 6000).catch(() => {});      // libère la place de cet appareil
+  forget();
+  KEY = null; DATA = null; TEXTE = null; CTX = null;
+  for (const k of Object.keys(APPS)) { const f = $("f-" + k); f.removeAttribute("src"); f.src = "about:blank"; f.removeAttribute("src"); }
+  location.hash = "";
+  showFrame(null); $("view").innerHTML = "";
+  setHeader("Soins critiques Trousseau");
+  showLock(typeof msg === "string" ? msg : "");
+}
+function forget(){
+  try { localStorage.removeItem(KEYSTORE); localStorage.removeItem(ABX_KEYSTORE); localStorage.removeItem("sctKey"); } catch {}
+}
+// Contrôle (réseau disponible, au plus toutes les 6 h) : l'appareil a-t-il été retiré par l'administrateur ?
+async function controle(force = false){
+  if (!KEY) return;
+  let last = 0; try { last = +localStorage.getItem(CHECKSTORE) || 0; } catch {}
+  if (!force && Date.now() - last < 6 * 3600e3) return;
+  let r; try { r = await api("/statut", {}, 8000); } catch { return; }     // hors ligne : on continue
+  if (r.status === 200) { try { localStorage.setItem(CHECKSTORE, String(Date.now())); } catch {} }
+  else if (r.status === 410) lockApp("Cet appareil n'est plus autorisé (retiré par l'administrateur ou inactif). Saisir de nouveau le mot de passe du service.", false);
+}
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") controle(); });
+async function start(){
+  try { localStorage.removeItem("sctKey"); } catch {}      // ancien format (mot de passe unique)
+  let stored = null; try { stored = JSON.parse(localStorage.getItem(KEYSTORE) || "null"); } catch {}
+  if (stored) {
+    try { await applyTrousseau(stored); route(); return controle(); }
+    catch (e) {
+      KEY = null; DATA = null; CTX = null;
+      // hors ligne sans données en cache : on garde le trousseau ; sinon (clés renouvelées) on l'oublie
+      if (e.message !== "data") try { localStorage.removeItem(KEYSTORE); } catch {}
+      return showLock(e.message === "data" ? "Données inaccessibles : vérifier la connexion." : "Les mots de passe ont changé : saisir le nouveau mot de passe de votre service.");
+    }
+  }
+  showLock();
+}
+const inService = (p, svc) => svc === "tous" || p.commun || p.services.includes(svc);
+
+// Recherche : tous les mots doivent figurer dans le titre ou le texte.
+function search(list, q){
+  const toks = tokens(q);
+  if (!toks.length) return null;
+  const out = [];
+  for (const p of list) {
+    const tx = TEXTE?.[p.id];
+    let score = 0, ok = true, pagesHit = new Set(), first = null;
+    for (const t of toks) {
+      const inTitle = p._nt.includes(t);
+      let n = 0;
+      if (tx) tx.npages.forEach((pg, i) => {
+        let k = pg.indexOf(t);
+        if (k >= 0) { pagesHit.add(i + 1); if (!first) first = { page: i, pos: k, len: t.length }; }
+        while (k >= 0 && n < 50) { n++; k = pg.indexOf(t, k + t.length); }
+      });
+      if (!inTitle && !n) { ok = false; break; }
+      score += (inTitle ? 100 : 0) + Math.min(n, 20);
+    }
+    if (ok) out.push({ p, score, pages: [...pagesHit].sort((a, b) => a - b), first });
+  }
+  out.sort((a, b) => b.score - a.score || a.p.titre.localeCompare(b.p.titre, "fr"));
+  return { toks, out };
+}
+function highlight(raw, toks){
+  const n = norm(raw), marks = [];
+  for (const t of toks) { let k = n.indexOf(t); while (k >= 0) { marks.push([k, k + t.length]); k = n.indexOf(t, k + t.length); } }
+  marks.sort((a, b) => a[0] - b[0]);
+  let o = "", pos = 0;
+  for (const [s, e] of marks) { if (s < pos) continue; o += esc(raw.slice(pos, s)) + "<mark>" + esc(raw.slice(s, e)) + "</mark>"; pos = e; }
+  return o + esc(raw.slice(pos));
+}
+function snippet(r, toks){
+  if (!r.first) return "";
+  const raw = TEXTE[r.p.id].pages[r.first.page];
+  let s = Math.max(0, r.first.pos - 70), e = Math.min(raw.length, r.first.pos + r.first.len + 110);
+  const txt = (s > 0 ? "… " : "") + raw.slice(s, e).replace(/\s+/g, " ").trim() + (e < raw.length ? " …" : "");
+  return `<div class="snip">p. ${r.first.page + 1} : ${highlight(txt, toks)}</div>`;
+}
+
+// ---------------------------------------------------------------------------
+// Rendu
+// ---------------------------------------------------------------------------
+const ICONS = {
+  doc: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h8M8 9h2"/></svg>',
+  pill: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.5 20.5a5 5 0 0 1-7-7l10-10a5 5 0 0 1 7 7z"/><path d="m8.5 8.5 7 7"/></svg>',
+  phone: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M10 6h4M9.5 10h0M12 10h0M14.5 10h0M9.5 13h0M12 13h0M14.5 13h0M9.5 16h0M12 16h0M14.5 16h0"/></svg>',
+  calc: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 6h8v4H8zM8 14h0M12 14h0M16 14h0M8 18h0M12 18h0M16 18h0"/></svg>',
+  form: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M9 3h6v3H9zM8 11h8M8 15h5"/><path d="m15 17 1.5 1.5L19 16"/></svg>',
+  pump: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="9" width="15" height="6" rx="1"/><path d="M17 12h5M6 9v6M10 9v6M2 12H0"/><path d="M19 5v3M19 16v3"/></svg>'
+};
+
+function setHeader(title, {back = false, home = false, ext = null} = {}){
+  $("title").textContent = title;
+  $("back").classList.toggle("hidden", !back);
+  $("homeBtn").classList.toggle("hidden", !home);
+  $("ext").classList.toggle("hidden", !ext);
+  if (ext) $("ext").href = ext;
+  document.title = title === "Soins critiques Trousseau" ? title : title + " · Soins critiques Trousseau";
+}
+function showFrame(which){
+  for (const k of Object.keys(APPS)) $("f-" + k).classList.toggle("hidden", k !== which);
+  $("view").classList.toggle("hidden", !!which);
+}
+
+function renderHome(){
+  showFrame(null);
+  // une nouvelle visite des protocoles repart d'une recherche vide
+  Object.keys(sessionStorage).filter(k => k.startsWith("q:")).forEach(k => sessionStorage.removeItem(k));
+  setHeader("Soins critiques Trousseau");
+  $("view").innerHTML = `<main>
+    <div class="home">
+      <a class="tile" href="#protocoles"><span class="ic c1">${ICONS.doc}</span><span>Protocoles<small>Protocoles des services, recherche dans les textes</small></span></a>
+      <a class="tile" href="#antibio"><span class="ic c2">${ICONS.pill}</span><span>Antibiotiques réa<small>Posologies et adaptation à la fonction rénale</small></span></a>
+      <a class="tile" href="#debit"><span class="ic c3">${ICONS.pump}</span><span>Débit<small>Conversion débit de seringue ⇄ dose</small></span></a>
+      <a class="tile" href="#annuaire"><span class="ic c5">${ICONS.phone}</span><span>Annuaire DECT<small>Numéros courts des praticiens</small></span></a>
+      <a class="tile" href="#scores"><span class="ic c6">${ICONS.calc}</span><span>Calculateurs de scores<small>Scores de gravité et d'évaluation</small></span></a>
+      ${CTX?.service === "admin" ? `<a class="tile" href="#appareils"><span class="ic" style="background:#455a64">${ICONS.phone}</span><span>Appareils autorisés<small>Quotas par service, retrait d'un appareil</small></span></a>` : ""}
+      ${(CTX?.tuiles || []).map(t => {
+        const ext = /^https?:/i.test(t.url);
+        const sub = (t.sous_titre || "") + (CTX.service === "admin" ? ` · ${t.service}` : "");
+        return `<a class="tile" href="${esc(t.url)}"${ext ? ' target="_blank" rel="noopener"' : ""}><span class="ic" style="background:${esc(t.couleur || "#6b4fa0")}">${ICONS[t.icone] || ICONS.form}</span><span>${esc(t.titre)}<small>${esc(sub)}</small></span>${ext ? '<span class="ext">↗</span>' : ""}</a>`;
+      }).join("")}
+    </div>
+    <p class="foot">${CTX ? `Service : <b>${esc(CTX.nom)}</b><br>` : ""}Outil d'aide destiné aux praticiens.<br>Les protocoles officiels des services font référence.</p>
+    <button class="linkbtn" id="lockBtn">Changer de service / verrouiller (libère la place de cet appareil)</button>
+  </main>`;
+  $("lockBtn").onclick = lockApp;
+}
+
+// ---------------------------------------------------------------------------
+// Annuaire DECT
+// ---------------------------------------------------------------------------
+async function renderAnnuaire(cat){
+  showFrame(null);
+  const d = await loadData();
+  cat = DCAT[cat] ? cat : "";
+  setHeader("Annuaire DECT", {back: true, home: true});
+  const prev = sessionStorage.getItem("q:annuaire") || "";
+  const n = c => new Set(d.annuaire.filter(e => !c || e.cat === c).map(e => e.nom + e.numero)).size;
+  $("view").innerHTML = `<main>
+    <div class="search"><span class="lens">⌕</span>
+      <input id="q" type="search" enterkeyhint="search" autocomplete="off" placeholder="Nom, rubrique, unité ou numéro" value="${esc(prev)}">
+      <button class="clr hidden" id="clr" aria-label="Effacer">×</button></div>
+    <div class="chips">
+      <button class="chip${cat ? "" : " on"}" data-c="">Tous (${n("")})</button>
+      ${DECT_CATS.map(c => `<button class="chip${cat === c.id ? " on" : ""}" data-c="${c.id}">${esc(c.nom)} (${n(c.id)})</button>`).join("")}
+    </div>
+    <div id="res"></div>
+    ${d.mise_a_jour ? `<p class="foot">Annuaire mis à jour le ${fmtDate(d.mise_a_jour)}</p>` : ""}
+  </main>`;
+  $("view").querySelectorAll("[data-c]").forEach(b => b.onclick = () => location.replace("#annuaire" + (b.dataset.c ? "/" + b.dataset.c : "")));
+  const on = $("view").querySelector(".chip.on"); if (on) on.scrollIntoView({inline: "center", block: "nearest"});
+  const q = $("q");
+  const run = () => {
+    const v = q.value;
+    sessionStorage.setItem("q:annuaire", v);
+    $("clr").classList.toggle("hidden", !v);
+    const toks = tokens(v);
+    // les numéros sont cherchés aussi par leur début (ex. « 72 »)
+    const digits = v.replace(/\D/g, "");
+    let list = d.annuaire.filter(e => !cat || e.cat === cat);
+    if (toks.length || digits) list = list.filter(e => toks.every(t => e._n.includes(t)) || (digits.length >= 2 && e.numero.startsWith(digits)));
+    const lieu = e => e.unite ? e.categorie + " — " + e.unite : e.categorie;
+    const item = (e, units, tint) => `<div class="dect${tint && e.hue != null ? " t" : ""}"${tint && e.hue != null ? ` style="--h:${e.hue}"` : ""}><div class="who"><div class="nm">${toks.length ? highlight(e.nom, toks) : esc(e.nom)}</div>
+        ${units ? `<div class="sub">${esc(units)}${e.fonction ? " · " + esc(e.fonction) : ""}</div>` : e.fonction ? `<div class="sub">${esc(e.fonction)}</div>` : ""}</div>
+        <div class="num">${esc(e.numero)}</div></div>`;
+    // une rubrique : sous-groupes par unité, chacun avec sa teinte
+    const rubrique = (c, l) => {
+      if (!c.unites.length) return `<div class="list">${l.map(e => item(e)).join("")}</div>`;
+      return c.unites.map(u => {
+        const lu = l.filter(e => e.unite === u);
+        return lu.length ? `<div class="unit" style="--h:${lu[0].hue}">${esc(u)}</div><div class="list">${lu.map(e => item(e, "", true)).join("")}</div>` : "";
+      }).join("") + (l.some(e => !e.unite) ? `<div class="list">${l.filter(e => !e.unite).map(e => item(e)).join("")}</div>` : "");
+    };
+    // recherche : un praticien présent dans plusieurs unités n'apparaît qu'une fois, avec ses unités
+    const merged = l => { const m = new Map(); for (const e of l) { const k = e.nom + "|" + e.numero; if (!m.has(k)) m.set(k, {e, u: []}); const t = lieu(e); if (!m.get(k).u.includes(t)) m.get(k).u.push(t); } return [...m.values()].map(x => item(x.e, x.u.join(" · "))).join(""); };
+    if (!d.annuaire.length) { $("res").innerHTML = `<div class="empty">L'annuaire n'est pas encore rempli.</div>`; return; }
+    if (!list.length) { $("res").innerHTML = `<div class="empty">Aucun praticien ne correspond à « ${esc(v.trim())} ».</div>`; return; }
+    if (toks.length || digits) { $("res").innerHTML = `<div class="list">${merged(list)}</div>`; return; }
+    $("res").innerHTML = cat ? rubrique(DCAT[cat], list)
+      : DECT_CATS.map(c => { const l = list.filter(e => e.cat === c.id); return l.length ? `<div class="grp rub">${esc(c.nom)}</div>` + rubrique(c, l) : ""; }).join("");
+  };
+  q.oninput = run;
+  $("clr").onclick = () => { q.value = ""; run(); q.focus(); };
+  run();
+}
+
+// ---------------------------------------------------------------------------
+// Calculateurs de scores (définitions dans scores.json)
+// Types d'items : "choix" (une option), "cases" (plusieurs cases cochables), "nombre" (valeur → points par paliers)
+// Total : somme des points, ou "formule" (expression utilisant les identifiants des items)
+// ---------------------------------------------------------------------------
+let SCORES = null;
+async function loadScores(){
+  if (SCORES) return SCORES;
+  try { SCORES = (await (await fetch("scores.json", {cache: "no-cache"})).json()).scores || []; }
+  catch { SCORES = []; }
+  for (const sc of SCORES) sc._n = norm([sc.nom, sc.categorie, sc.description, (sc.mots_cles || "")].join(" "));
+  return SCORES;
+}
+async function renderScores(id){
+  showFrame(null);
+  const list = await loadScores();
+  if (id) return renderScore(list.find(s => s.id === id));
+  setHeader("Calculateurs de scores", {back: true, home: true});
+  const prev = sessionStorage.getItem("q:scores") || "";
+  $("view").innerHTML = `<main>
+    <div class="search"><span class="lens">⌕</span>
+      <input id="q" type="search" enterkeyhint="search" autocomplete="off" placeholder="Rechercher un score" value="${esc(prev)}">
+      <button class="clr hidden" id="clr" aria-label="Effacer">×</button></div>
+    <div id="res"></div></main>`;
+  const q = $("q");
+  const run = () => {
+    const v = q.value; sessionStorage.setItem("q:scores", v);
+    $("clr").classList.toggle("hidden", !v);
+    if (!list.length) { $("res").innerHTML = `<div class="empty">Aucun score pour l'instant.</div>`; return; }
+    const toks = tokens(v);
+    const l = list.filter(sc => toks.every(t => sc._n.includes(t)));
+    if (!l.length) { $("res").innerHTML = `<div class="empty">Aucun score ne correspond à « ${esc(v.trim())} ».</div>`; return; }
+    const cats = [...new Set(l.map(sc => sc.categorie || ""))];
+    $("res").innerHTML = cats.map(c => (c ? `<h2>${esc(c)}</h2>` : "") + `<div class="list">${l.filter(sc => (sc.categorie || "") === c).map(sc =>
+      `<a class="item" href="#scores/${encodeURIComponent(sc.id)}"><div class="t">${toks.length ? highlight(sc.nom, toks) : esc(sc.nom)}</div>${sc.description ? `<div class="m">${esc(sc.description)}</div>` : ""}</a>`).join("")}</div>`).join("");
+  };
+  q.oninput = run;
+  $("clr").onclick = () => { q.value = ""; run(); q.focus(); };
+  run();
+}
+// ---------------------------------------------------------------------------
+// CLIF-C : OF (6 organes), grade ACLF (EASL-CLIF), CLIF-C ACLF ou CLIF-C AD
+// Jalan R et al. J Hepatol 2014;61:1038-47 · Jalan R et al. J Hepatol 2015;62:831-40 · Moreau R et al. Gastroenterology 2013
+// ---------------------------------------------------------------------------
+const CONV = { creat: 88.4, bili: 17.1 };
+// Mortalité prédite (calculateur EF-CLIF) : p(t) = 1 − exp(−a·exp(b·score)) à 1, 3, 6 et 12 mois
+const MORT = {
+  aclf: [[1, 0.0022, 0.0995], [3, 0.0079, 0.0869], [6, 0.0115, 0.0824], [12, 0.0231, 0.0731]],
+  ad:   [[1, 0.00012, 0.1083], [3, 0.00056, 0.1007], [6, 0.00173, 0.0889], [12, 0.00879, 0.0698]]
+};
+const mortHtml = (k, s) => `<div class="organs" style="grid-template-columns:repeat(4,1fr)">${MORT[k].map(([m, a, b]) =>
+  `<div class="organ">${m} mois<b>${Math.round(100 * (1 - Math.exp(-a * Math.exp(b * s))))} %</b></div>`).join("")}</div>
+  <div class="miss" style="margin-top:3px">Mortalité prédite (formules du calculateur EF-CLIF)</div>`;   // 1 mg/dL = 88,4 µmol/L (créatinine) ; 17,1 µmol/L (bilirubine) ; 1 mg/dL = 10 mg/L
+function renderClif(sc){
+  setHeader(sc.nom, {back: true, home: true});
+  const unitPref = k => { try { return localStorage.getItem("unit:" + k) || "umol"; } catch { return "umol"; } };
+  const U = { creat: unitPref("creat"), bili: unitPref("bili") };
+  const UL = { umol: "µmol/L", mgl: "mg/L", mgdl: "mg/dL" };
+  const lab = (id, titre, aide) => `<div class="sc-item"><div class="lb">${titre}</div>${aide ? `<div class="hint">${aide}</div>` : ""}
+      <div class="sc-num"><input type="text" inputmode="decimal" autocomplete="off" id="${id}">
+        <div class="sc-unit" data-u="${id}">${Object.entries(UL).map(([k, l]) => `<button type="button" data-k="${k}" class="${U[id] === k ? "on" : ""}">${l}</button>`).join("")}</div></div>
+      <div class="sc-conv" id="${id}-conv"></div></div>`;
+  const num = (id, titre, unite, aide) => `<div class="sc-item"><div class="lb">${titre}</div>${aide ? `<div class="hint">${aide}</div>` : ""}
+      <div class="sc-num"><input type="text" inputmode="decimal" autocomplete="off" id="${id}">${unite ? `<span>${unite}</span>` : ""}</div></div>`;
+  const he = ["0 — absente", "1", "2", "3", "4"];
+  $("view").innerHTML = `<main>
+    <p style="color:var(--muted);font-size:.85rem;margin:0 0 10px">${esc(sc.description || "")}</p>
+    <h2>Patient</h2>
+    <div class="sc-item"><div class="sc-row">
+      <div><label class="mini">Âge (ans)</label><div class="sc-num"><input type="text" inputmode="decimal" id="age"></div></div>
+      <div><label class="mini">Leucocytes (G/L)</label><div class="sc-num"><input type="text" inputmode="decimal" id="wbc"></div></div>
+      <div><label class="mini">Natrémie (mmol/L)</label><div class="sc-num"><input type="text" inputmode="decimal" id="na"></div></div>
+    </div><div class="hint" style="margin-top:6px">La natrémie ne sert qu'au CLIF-C AD (patients sans ACLF).</div></div>
+    <h2>Défaillances d'organes (CLIF-C OF)</h2>
+    ${lab("bili", "Foie — bilirubine totale")}
+    ${lab("creat", "Rein — créatinine")}
+    <div class="sc-item" style="margin-top:-6px"><label class="sc-chk"><input type="checkbox" id="eer"> Épuration extra-rénale</label></div>
+    <div class="sc-item"><div class="lb">Cerveau — encéphalopathie hépatique (West Haven)</div>
+      <div class="sc-opts" id="he">${he.map((t, i) => `<label class="sc-opt" data-i="${i}"><input type="radio" name="he"><span>Grade ${t}</span></label>`).join("")}</div></div>
+    ${num("inr", "Coagulation — INR", "")}
+    <div class="sc-item"><div class="lb">Circulation</div>
+      <div class="sc-num"><input type="text" inputmode="decimal" id="pam" placeholder="PAM"><span>mmHg</span></div>
+      <label class="sc-chk"><input type="checkbox" id="vaso"> Vasopresseurs</label>
+      <div class="hint" style="margin-top:4px">Avec vasopresseurs, la PAM n'est pas nécessaire.</div></div>
+    <div class="sc-item"><div class="lb">Respiratoire</div>
+      <div class="sc-row">
+        <div><label class="mini">PaO₂ (mmHg)</label><div class="sc-num"><input type="text" inputmode="decimal" id="pao2"></div></div>
+        <div><label class="mini">ou SpO₂ (%)</label><div class="sc-num"><input type="text" inputmode="decimal" id="spo2"></div></div>
+        <div><label class="mini">FiO₂ (%)</label><div class="sc-num"><input type="text" inputmode="decimal" id="fio2"></div></div>
+      </div>
+      <div class="hint" style="margin-top:6px">PaO₂ prioritaire si les deux sont saisies. FiO₂ en air ambiant : 21 %.</div>
+      <label class="sc-chk"><input type="checkbox" id="vm"> Ventilation mécanique</label>
+      <div class="sc-opts hidden" id="vmwhy" style="margin-top:6px">
+        <label class="sc-opt" data-i="resp"><input type="radio" name="vmw"><span>Pour défaillance respiratoire</span></label>
+        <label class="sc-opt" data-i="he"><input type="radio" name="vmw"><span>Uniquement pour encéphalopathie (protection des voies aériennes)</span></label>
+        <label class="sc-opt" data-i="both"><input type="radio" name="vmw"><span>Pour les deux (encéphalopathie et défaillance respiratoire)</span></label>
+      </div></div>
+    <button class="sc-reset" id="reset">Tout effacer</button>
+    <p class="sc-ref">Conversions : créatinine 1 mg/dL = 88,4 µmol/L ; bilirubine 1 mg/dL = 17,1 µmol/L ; 1 mg/dL = 10 mg/L.<br>
+    Référence : ${esc(sc.reference || "")}</p>
+    <div class="sc-res" id="res"></div>
+  </main>`;
+  const st = { he: null, vmw: null };
+  const f = id => { const v = $(id).value.replace(",", ".").trim(); return v === "" ? null : parseFloat(v); };
+  const toMgdl = (id) => { const v = f(id); if (v == null || isNaN(v)) return null; return U[id] === "umol" ? v / CONV[id] : U[id] === "mgl" ? v / 10 : v; };
+  const r1 = x => (Math.round(x * 10) / 10).toLocaleString("fr-FR");
+  const r2 = x => (Math.round(x * 100) / 100).toLocaleString("fr-FR");
+  const showConv = id => {
+    const d = toMgdl(id), el = $(id + "-conv");
+    if (d == null) { el.textContent = ""; return; }
+    el.textContent = "= " + [["umol", r1(d * CONV[id]) + " µmol/L"], ["mgl", r1(d * 10) + " mg/L"], ["mgdl", r2(d) + " mg/dL"]].filter(x => x[0] !== U[id]).map(x => x[1]).join(" · ");
+  };
+  const compute = () => {
+    showConv("bili"); showConv("creat");
+    const bili = toMgdl("bili"), cr = toMgdl("creat"), eer = $("eer").checked, inr = f("inr"), pam = f("pam"), vaso = $("vaso").checked;
+    const pao2 = f("pao2"), spo2 = f("spo2"), fio2 = f("fio2"), vm = $("vm").checked;
+    $("vmwhy").classList.toggle("hidden", !vm);
+    const o = {};   // sous-scores 1-3, null si non renseigné
+    o.foie = bili == null ? null : bili < 6 ? 1 : bili < 12 ? 2 : 3;
+    o.rein = eer ? 3 : cr == null ? null : cr < 2 ? 1 : cr < 3.5 ? 2 : 3;
+    o.cerveau = st.he == null ? null : st.he === 0 ? 1 : st.he <= 2 ? 2 : 3;
+    if (vm && (st.vmw === "he" || st.vmw === "both")) o.cerveau = 3;
+    o.coag = inr == null ? null : inr < 2 ? 1 : inr < 2.5 ? 2 : 3;
+    o.circ = vaso ? 3 : pam == null ? null : pam >= 70 ? 1 : 2;
+    let ratio = null, rtype = "";
+    if (fio2 > 0) { const fi = fio2 > 1 ? fio2 / 100 : fio2; if (pao2 != null) { ratio = pao2 / fi; rtype = "P/F"; } else if (spo2 != null) { ratio = spo2 / fi; rtype = "S/F"; } }
+    if (vm && (st.vmw === "resp" || st.vmw === "both")) o.resp = 3;
+    else if (ratio == null) o.resp = null;
+    else o.resp = rtype === "P/F" ? (ratio > 300 ? 1 : ratio > 200 ? 2 : 3) : (ratio > 357 ? 1 : ratio > 214 ? 2 : 3);
+    // défaillances : rein dès créatinine ≥ 2 mg/dL (sous-score ≥ 2) ; autres organes sous-score 3
+    const fail = { foie: o.foie === 3, rein: o.rein != null && o.rein >= 2, cerveau: o.cerveau === 3, coag: o.coag === 3, circ: o.circ === 3, resp: o.resp === 3 };
+    const noms = { foie: "Foie", rein: "Rein", cerveau: "Cerveau", coag: "Coag.", circ: "Circ.", resp: "Resp." };
+    const manquants = Object.keys(o).filter(k => o[k] == null);
+    const organsHtml = `<div class="organs">${Object.keys(noms).map(k => `<div class="organ${fail[k] ? " fail" : ""}">${noms[k]}<b>${o[k] ?? "—"}</b></div>`).join("")}</div>`;
+    let html = "";
+    if (manquants.length) {
+      html = `<div class="tot"><span class="v">—</span><span class="u">CLIF-C OF / 18</span></div>
+        <div class="miss">À renseigner : ${manquants.map(k => noms[k]).join(", ")}${vm && !st.vmw ? " · motif de la ventilation" : ""}</div>${organsHtml}`;
+    } else {
+      const of = Object.values(o).reduce((a, b) => a + b, 0);
+      const fails = Object.keys(fail).filter(k => fail[k]);
+      const n = fails.length;
+      const dysRein = cr != null && cr >= 1.5 && cr < 2 && !eer, he12 = st.he === 1 || st.he === 2;
+      let grade = 0;
+      if (n >= 3) grade = 3; else if (n === 2) grade = 2;
+      else if (n === 1) {
+        if (fails[0] === "rein") grade = 1;
+        else if (fails[0] === "cerveau") grade = dysRein ? 1 : 0;
+        else grade = (dysRein || he12) ? 1 : 0;
+      }
+      const age = f("age"), wbc = f("wbc"), na = f("na");
+      let second = "";
+      if (grade > 0) {
+        if (age != null && wbc > 0) {
+          const s = 10 * (0.33 * of + 0.04 * age + 0.63 * Math.log(wbc) - 2);
+          second = `<div class="sub2"><b>CLIF-C ACLF : ${r1(s)}</b>${s > 70 && grade === 3 ? ` <span class="lvl-3">— &gt; 70 (seuil de futilité proposé si persistant à J3–J7, Engelmann 2018)</span>` : ""}</div>${mortHtml("aclf", s)}`;
+        } else second = `<div class="miss">CLIF-C ACLF : renseigner âge et leucocytes</div>`;
+      } else {
+        if (age != null && wbc > 0 && cr > 0 && inr > 0 && na != null) {
+          const s = 10 * (0.03 * age + 0.66 * Math.log(cr) + 1.71 * Math.log(inr) + 0.88 * Math.log(wbc) - 0.05 * na + 8);
+          second = `<div class="sub2"><b>CLIF-C AD : ${r1(s)}</b> <span class="u">(${s <= 45 ? "risque faible" : s >= 60 ? "risque élevé" : "risque intermédiaire"})</span></div>${mortHtml("ad", s)}`;
+        } else second = `<div class="miss">CLIF-C AD : renseigner âge, leucocytes et natrémie</div>`;
+      }
+      const gtxt = grade ? `ACLF grade ${grade}` : "Pas d'ACLF";
+      html = `<div class="tot"><span class="v">${of}</span><span class="u">CLIF-C OF / 18 · ${n} défaillance${n > 1 ? "s" : ""}</span></div>
+        <div class="it lvl-${grade === 0 ? 1 : grade === 1 ? 2 : 3}">${gtxt}</div>${second}${organsHtml}`;
+    }
+    $("res").innerHTML = html;
+  };
+  $("view").querySelectorAll("input").forEach(el => el.addEventListener("input", compute));
+  $("view").querySelectorAll(".sc-unit").forEach(g => g.querySelectorAll("button").forEach(b => b.onclick = () => {
+    const id = g.dataset.u, d = toMgdl(id);
+    U[id] = b.dataset.k; try { localStorage.setItem("unit:" + id, U[id]); } catch {}
+    g.querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b));
+    if (d != null) $(id).value = String(U[id] === "umol" ? Math.round(d * CONV[id]) : U[id] === "mgl" ? r1(d * 10) : r2(d)).replace(".", ",");
+    compute();
+  }));
+  $("he").querySelectorAll(".sc-opt").forEach(el => el.onclick = e => {
+    e.preventDefault(); const i = +el.dataset.i; st.he = st.he === i ? null : i;
+    $("he").querySelectorAll(".sc-opt").forEach(x => { const on = +x.dataset.i === st.he; x.classList.toggle("on", on); x.querySelector("input").checked = on; });
+    compute();
+  });
+  $("vmwhy").querySelectorAll(".sc-opt").forEach(el => el.onclick = e => {
+    e.preventDefault(); st.vmw = el.dataset.i;
+    $("vmwhy").querySelectorAll(".sc-opt").forEach(x => { const on = x.dataset.i === st.vmw; x.classList.toggle("on", on); x.querySelector("input").checked = on; });
+    compute();
+  });
+  $("reset").onclick = () => renderClif(sc);
+  compute();
+}
+
+// Moteur générique — champs utiles de scores.json :
+//   items[] : {id, label, type:"choix"|"cases"|"nombre", options[{label,points}], paliers[{min,max,points}], unite,
+//              unites[{label,facteur}] (valeur saisie × facteur = unité de base), facultatif, ligne (regroupe des "nombre"), aide}
+//   formule (total), resultats[{label, formule, unite, decimales, signe, interpretation}], interpretation[{min,max,lt,texte,niveau}]
+//   Dans les formules : identifiants des items (points, ou valeur brute pour un "nombre" sans paliers ; NaN si non renseigné), total, Math, ok(x), expit(x), rcs(x,k1,k2,k3)
+function interpOf(rules, x){
+  if (!rules || typeof x !== "number" || !isFinite(x)) return "";
+  for (const r of rules)
+    if ((r.min == null || x >= r.min) && (r.max == null || x <= r.max) && (r.lt == null || x < r.lt))
+      return `<div class="it lvl-${r.niveau || 0}">${esc(r.texte)}</div>`;
+  return "";
+}
+function renderScore(sc){
+  if (sc && sc.module === "clif") return renderClif(sc);
+  if (!sc) { setHeader("Score", {back: true, home: true}); $("view").innerHTML = `<main><div class="empty">Score introuvable.</div></main>`; return; }
+  setHeader(sc.nom, {back: true, home: true});
+  const val = {}, raw = {};
+  for (const it of sc.items) if (it.type === "choix" && it.defaut != null) val[it.id] = it.defaut;   // option présélectionnée   // val : index d'option, tableau de cases, ou nombre converti en unité de base ; raw : nombre saisi
+  const unitKey = it => "unit:" + (it.cle_unite || sc.id + "." + it.id);
+  const uIdx = {};
+  for (const it of sc.items) if (it.unites) { let k = 0; try { k = +(localStorage.getItem(unitKey(it)) || 0); } catch {} uIdx[it.id] = it.unites[k] ? k : 0; }
+  const ptsOf = it => {
+    const v = val[it.id];
+    if (it.type === "choix") return v == null ? null : it.options[v].points;
+    if (it.type === "cases") return (v || []).reduce((a, i) => a + it.options[i].points, 0);
+    if (it.type === "nombre") {
+      if (v == null || isNaN(v)) return null;
+      if (!it.paliers) return v;
+      for (const p of it.paliers) if ((p.min == null || v >= p.min) && (p.max == null || v < p.max)) return p.points;
+      return null;
+    }
+    return null;
+  };
+  const fmt = (x, d = 2, sg = false) => {
+    if (typeof x === "string") return esc(x);
+    if (typeof x !== "number" || !isFinite(x)) return "—";
+    const f = 10 ** d, r = Math.round(x * f) / f;
+    return (sg && r > 0 ? "+" : "") + r.toLocaleString("fr-FR", {maximumFractionDigits: d});
+  };
+  const optHtml = (it, i, o, multi) => `<label class="sc-opt${!multi && val[it.id] === i ? " on" : ""}" data-it="${esc(it.id)}" data-i="${i}">
+      <input type="${multi ? "checkbox" : "radio"}" name="${esc(it.id)}"${!multi && val[it.id] === i ? " checked" : ""}><span>${esc(o.label)}</span>${sc.masquer_points || it.masquer_points ? "" : `<span class="pt">${o.points > 0 ? "+" : ""}${fmt(o.points)}</span>`}</label>`;
+  const unitHtml = it => it.unites
+    ? `<div class="sc-unit" data-u="${esc(it.id)}">${it.unites.map((u, k) => `<button type="button" data-k="${k}" class="${uIdx[it.id] === k ? "on" : ""}">${esc(u.label)}</button>`).join("")}</div>`
+    : (it.unite ? `<span>${esc(it.unite)}</span>` : "");
+  const inp = it => `<input type="text" inputmode="decimal" autocomplete="off" data-num="${esc(it.id)}" placeholder="${esc(it.placeholder || (it.facultatif ? "facultatif" : ""))}">`;
+  // regroupement des "nombre" ayant la même clé "ligne"
+  const blocks = [];
+  for (const it of sc.items) {
+    const last = blocks[blocks.length - 1];
+    if (it.type === "nombre" && it.ligne && last && last.ligne === it.ligne) last.items.push(it);
+    else blocks.push({ligne: it.type === "nombre" ? it.ligne : null, items: [it]});
+  }
+  const itemHtml = it => `<div class="sc-item"><div class="lb">${esc(it.label)}${it.facultatif && it.type === "nombre" ? ` <span style="font-weight:400;color:var(--muted);font-size:.8rem">(facultatif)</span>` : ""}</div>${it.aide ? `<div class="hint">${esc(it.aide)}</div>` : ""}
+      ${it.type === "nombre"
+        ? `<div class="sc-num">${inp(it)}${unitHtml(it)}</div>`
+        : `<div class="sc-opts">${it.options.map((o, i) => optHtml(it, i, o, it.type === "cases")).join("")}</div>`}
+    </div>`;
+  const rowHtml = b => `<div class="sc-item">${b.items[0].titre_ligne ? `<div class="lb">${esc(b.items[0].titre_ligne)}</div>` : ""}<div class="sc-row">${b.items.map(it =>
+      `<div><label class="mini">${esc(it.label)}${it.unite ? " (" + esc(it.unite) + ")" : ""}${it.facultatif ? " — facult." : ""}</label><div class="sc-num">${inp(it)}</div></div>`).join("")}</div>
+      ${b.items.some(it => it.aide) ? `<div class="hint" style="margin-top:6px">${b.items.filter(it => it.aide).map(it => esc(it.aide)).join(" ")}</div>` : ""}</div>`;
+  $("view").innerHTML = `<main>
+    ${sc.description ? `<p class="hint" style="color:var(--muted);font-size:.85rem;margin:0 0 10px">${esc(sc.description)}</p>` : ""}
+    ${blocks.map(b => b.items.length > 1 ? rowHtml(b) : itemHtml(b.items[0])).join("")}
+    <button class="sc-reset" id="reset">Tout effacer</button>
+    ${sc.note ? `<p class="sc-ref" style="color:var(--ink)">${esc(sc.note)}</p>` : ""}
+    ${sc.reference ? `<p class="sc-ref">Référence : ${esc(sc.reference)}</p>` : ""}
+    <div class="sc-res" id="res"></div>
+  </main>`;
+  const H = {   // fonctions disponibles dans les formules
+    Math, ok: x => typeof x === "number" && isFinite(x),
+    expit: x => 1 / (1 + Math.exp(-x)),
+    rcs: (x, k1, k2, k3) => { const c = k => x > k ? (x - k) ** 3 : 0; return (c(k1) - (c(k2) * (k3 - k1) - c(k3) * (k2 - k1)) / (k3 - k2)) / (k3 - k1) ** 2; }   // spline cubique restreinte, 3 nœuds
+  };
+  const run = (expr, vars) => { try { return Function(...Object.keys(vars), ...Object.keys(H), `return (${expr});`)(...Object.values(vars), ...Object.values(H)); } catch { return NaN; } };
+  const compute = () => {
+    const pts = {}; const missing = [];
+    for (const it of sc.items) {
+      const p = ptsOf(it);
+      if (p == null && it.type !== "cases") {
+        if (!it.facultatif) missing.push(it.label);
+        pts[it.id] = it.facultatif || (it.type === "nombre" && !it.paliers) ? NaN : 0;
+      } else pts[it.id] = p;
+    }
+    const sum = Object.values(pts).reduce((a, b) => a + (isFinite(b) ? b : 0), 0);
+    const total = sc.formule ? run(sc.formule, {...pts, total: sum}) : sum;
+    const done = !missing.length;
+    const missTxt = `<div class="miss">${missing.length} élément${missing.length > 1 ? "s" : ""} à renseigner</div>`;
+    if (sc.resultats) {
+      const vars = {...pts, total};
+      const rows = sc.resultats.map(r => {
+        const x = done || r.partiel ? run(r.formule, vars) : NaN;
+        if (r.masquer_si_vide && !(typeof x === "string" || isFinite(x))) return "";
+        if (typeof x === "string") return `<div class="it lvl-${r.niveau ?? 2}">${esc(r.label)} : ${esc(x)}</div>`;
+        return `<div class="sc-rr"><span class="l">${esc(r.label)}</span><span class="rv">${fmt(x, r.decimales ?? 1, r.signe)}${r.unite && (typeof x === "string" || isFinite(x)) ? ` <small>${esc(r.unite)}</small>` : ""}</span></div>${interpOf(r.interpretation, x)}`;
+      }).join("");
+      $("res").innerHTML = rows + (done ? "" : missTxt);
+      return;
+    }
+    $("res").innerHTML = `<div class="tot"><span class="v">${done || isFinite(total) ? fmt(total, sc.decimales ?? 2, sc.signe) : "—"}</span><span class="u">${esc(sc.unite || "points")}${sc.max != null ? " / " + sc.max : ""}</span></div>
+      ${done ? interpOf(sc.interpretation, total) : missTxt}`;
+  };
+  $("view").querySelectorAll(".sc-opt").forEach(el => el.onclick = e => {
+    e.preventDefault();
+    const it = sc.items.find(x => x.id === el.dataset.it), i = +el.dataset.i;
+    if (it.type === "cases") { const a = val[it.id] || (val[it.id] = []); const k = a.indexOf(i); k >= 0 ? a.splice(k, 1) : a.push(i); }
+    else val[it.id] = val[it.id] === i ? null : i;
+    $("view").querySelectorAll(`.sc-opt[data-it="${CSS.escape(it.id)}"]`).forEach(o => {
+      const on = it.type === "cases" ? (val[it.id] || []).includes(+o.dataset.i) : val[it.id] === +o.dataset.i;
+      o.classList.toggle("on", on); o.querySelector("input").checked = on;
+    });
+    compute();
+  });
+  const setNum = id => {
+    const it = sc.items.find(x => x.id === id), r = raw[id];
+    val[id] = r == null || isNaN(r) ? null : r * (it.unites ? it.unites[uIdx[id]].facteur : 1);
+  };
+  $("view").querySelectorAll("[data-num]").forEach(el => el.oninput = () => {
+    const v = el.value.replace(",", ".").trim(); raw[el.dataset.num] = v === "" ? null : parseFloat(v); setNum(el.dataset.num); compute();
+  });
+  $("view").querySelectorAll(".sc-unit").forEach(g => g.querySelectorAll("button").forEach(b => b.onclick = () => {
+    const id = g.dataset.u, it = sc.items.find(x => x.id === id);
+    uIdx[id] = +b.dataset.k; try { localStorage.setItem(unitKey(it), b.dataset.k); } catch {}
+    g.querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b));
+    setNum(id); compute();
+  }));
+  $("reset").onclick = () => renderScore(sc);
+  compute();
+}
+
+function renderApp(which){
+  const a = APPS[which];
+  const f = $("f-" + which);
+  if (!f.getAttribute("src")) f.src = a.url;   // chargée une seule fois puis conservée
+  setHeader(a.titre, {back: true, ext: a.url});
+  showFrame(which);
+}
+
+let searchTimer = null;
+async function renderProtocoles(svc){
+  showFrame(null);
+  const d = await loadData();
+  const titre = svc ? (svc === "tous" ? "Tous les protocoles" : SVC[svc]?.nom || "Protocoles") : "Protocoles";
+  setHeader(titre, {back: true, home: !!svc});
+  const prev = sessionStorage.getItem("q:" + (svc || "")) || "";
+  let html = `<main>
+    <div class="search"><span class="lens">⌕</span>
+      <input id="q" type="search" enterkeyhint="search" autocomplete="off" placeholder="${svc && svc !== "tous" ? "Rechercher dans ce service" : "Rechercher un protocole ou un mot"}" value="${esc(prev)}">
+      <button class="clr hidden" id="clr" aria-label="Effacer">×</button></div>
+    <div id="res"></div>`;
+  if (!svc) {
+    const count = s => d.protocoles.filter(p => inService(p, s)).length;
+    html += `<div id="browse"><div class="svc">
+      <button class="all" data-svc="tous">Tous les protocoles<span class="n">${d.protocoles.length} protocole${d.protocoles.length > 1 ? "s" : ""}</span></button>
+      ${SERVICES.map(s => `<button data-svc="${s.id}">${esc(s.nom)}<span class="n">${count(s.id)} protocole${count(s.id) > 1 ? "s" : ""}</span></button>`).join("")}
+    </div>
+    <div class="offline" id="off"><span id="offTxt">Hors ligne : vérification…</span><button class="btn" id="offBtn" disabled>Tout télécharger</button></div>
+    ${d.mise_a_jour ? `<p class="foot">Protocoles mis à jour le ${fmtDate(d.mise_a_jour)}</p>` : ""}</div>`;
+  } else {
+    html += `<div id="browse"></div>`;
+  }
+  html += `</main>`;
+  $("view").innerHTML = html;
+
+  if (!svc) {
+    $("view").querySelectorAll("[data-svc]").forEach(b => b.onclick = () => location.hash = "protocoles/" + b.dataset.svc);
+    refreshOffline();
+    $("offBtn").onclick = downloadAll;
+  } else {
+    renderList($("browse"), d.protocoles.filter(p => inService(p, svc)), svc);
+  }
+  const q = $("q");
+  const run = async () => {
+    const v = q.value;
+    sessionStorage.setItem("q:" + (svc || ""), v);
+    $("clr").classList.toggle("hidden", !v);
+    if (!tokens(v).length) { $("res").innerHTML = ""; $("browse").classList.remove("hidden"); return; }
+    await loadTexte();
+    const scope = d.protocoles.filter(p => !svc || inService(p, svc));
+    const r = search(scope, v);
+    $("browse").classList.add("hidden");
+    $("res").innerHTML = !r.out.length
+      ? `<div class="empty">Aucun protocole ne contient « ${esc(v.trim())} »${svc && svc !== "tous" ? " dans ce service" : ""}.</div>`
+      : `<h2>${r.out.length} résultat${r.out.length > 1 ? "s" : ""}</h2><div class="list">${r.out.map(x => itemHtml(x.p, svc, {
+          titreHtml: highlight(x.p.titre, r.toks), extra: snippet(x, r.toks),
+          href: `#pdf/${encodeURIComponent(x.p.id)}/${x.pages[0] || 1}?q=${encodeURIComponent(v.trim())}`
+        })).join("")}</div>`;
+  };
+  q.oninput = () => { clearTimeout(searchTimer); searchTimer = setTimeout(run, 180); };
+  $("clr").onclick = () => { q.value = ""; run(); q.focus(); };
+  if (prev) run();
+}
+
+function itemHtml(p, svc, {titreHtml, extra = "", href} = {}){
+  const tags = [];
+  if (p.commun) tags.push(`<span class="tag com">Commun à tous les services</span>`);
+  else if (!svc || svc === "tous") for (const s of p.services) if (SVC[s]) tags.push(`<span class="tag">${esc(SVC[s].nom)}</span>`);
+  if (p.date) tags.push(`<span>Version ${esc(fmtDate(p.date))}</span>`);
+  return `<a class="item" href="${href || "#pdf/" + encodeURIComponent(p.id)}"><div class="t">${titreHtml || esc(p.titre)}</div>
+    ${tags.length ? `<div class="m">${tags.join("")}</div>` : ""}${extra}</a>`;
+}
+function renderList(el, list, svc){
+  el.innerHTML = list.length
+    ? `<div class="list">${list.map(p => itemHtml(p, svc)).join("")}</div>`
+    : `<div class="empty">Aucun protocole pour l'instant.</div>`;
+}
+
+// ---------------------------------------------------------------------------
+// Hors ligne : téléchargement des PDF dans le cache
+// ---------------------------------------------------------------------------
+async function refreshOffline(){
+  const t = $("offTxt"), b = $("offBtn");
+  if (!t) return;
+  if (!("caches" in window)) { t.textContent = "Hors ligne non disponible sur ce navigateur"; return; }
+  const d = await loadData(), c = await caches.open(PDF_CACHE);
+  let n = 0;
+  for (const p of d.protocoles) if (await c.match(new URL("protocoles/" + p.fichier, location.href).href)) n++;
+  const tot = d.protocoles.length;
+  t.textContent = tot ? `Disponibles hors ligne : ${n}/${tot}` : "Aucun protocole à télécharger";
+  b.disabled = !tot || n === tot;
+  b.textContent = n === tot && tot ? "À jour" : "Tout télécharger";
+}
+async function downloadAll(){
+  const d = await loadData(), c = await caches.open(PDF_CACHE), b = $("offBtn");
+  b.disabled = true;
+  const urls = new Set(d.protocoles.map(p => new URL("protocoles/" + p.fichier, location.href).href));
+  let i = 0, err = 0;
+  for (const u of urls) {
+    b.textContent = `${++i}/${urls.size}…`;
+    try { const r = await fetch(u, {cache: "no-cache"}); if (!r.ok) throw 0; await c.put(u, r); } catch { err++; }
+  }
+  // supprime les PDF retirés de la liste
+  for (const req of await c.keys()) if (!urls.has(req.url)) await c.delete(req);
+  await loadTexte();
+  await refreshOffline();
+  if (err) $("offTxt").textContent += ` (${err} échec${err > 1 ? "s" : ""} : réessayer avec du réseau)`;
+}
+
+// ---------------------------------------------------------------------------
+// Visionneuse PDF (pdf.js, intégrée : on reste dans l'application)
+// ---------------------------------------------------------------------------
+let pdfjs = null, curDoc = null, zoom = 1;
+async function getPdfjs(){
+  if (pdfjs) return pdfjs;
+  pdfjs = await import("./vendor/pdfjs/pdf.min.mjs");
+  pdfjs.GlobalWorkerOptions.workerSrc = "vendor/pdfjs/pdf.worker.min.mjs";
+  return pdfjs;
+}
+async function renderPdf(id, page, q){
+  showFrame(null);
+  const d = await loadData();
+  const p = d.protocoles.find(x => x.id === id);
+  if (!p) { setHeader("Protocole", {back: true, home: true}); $("view").innerHTML = `<main><div class="empty">Protocole introuvable.</div></main>`; return; }
+  const url = "protocoles/" + p.fichier;
+  setHeader(p.titre, {back: true, home: true});
+  $("view").innerHTML = `<div id="viewer">
+    <div class="vbar">
+      <button id="zm" aria-label="Dézoomer">−</button><button id="zp" aria-label="Zoomer">+</button>
+      <span class="pg" id="pg"></span><span class="sp"></span>
+      <a id="dl" class="hidden" download="${esc(p.titre)}.pdf" aria-label="Télécharger le PDF" title="Télécharger / partager le PDF">⤓</a>
+    </div>
+    <div class="hits hidden" id="hits"></div>
+    <div id="pages"><div class="vmsg">Chargement…</div></div>
+  </div>`;
+  zoom = 1;
+  let doc;
+  try {
+    const lib = await getPdfjs();
+    // le PDF chiffré est conservé tel quel dans le cache (hors ligne) puis déchiffré en mémoire
+    let enc;
+    const c = "caches" in window ? await caches.open(PDF_CACHE) : null;
+    const abs = new URL(url, location.href).href;
+    try {
+      const r = await fetch(abs, {cache: "no-cache"});
+      if (!r.ok) throw 0;
+      if (c) c.put(abs, r.clone());
+      enc = await r.arrayBuffer();
+    } catch {
+      const r = c && await c.match(abs);
+      if (!r) throw new Error("offline");
+      enc = await r.arrayBuffer();
+    }
+    const buf = await decryptBin(enc);
+    const dl = $("dl");
+    if (dl) { if (dl.dataset.u) URL.revokeObjectURL(dl.dataset.u); dl.dataset.u = dl.href = URL.createObjectURL(new Blob([buf], {type: "application/pdf"})); dl.classList.remove("hidden"); }
+    doc = await lib.getDocument({ data: new Uint8Array(buf), standardFontDataUrl: "vendor/pdfjs/standard_fonts/" }).promise;
+  } catch (e) {
+    $("pages").innerHTML = `<div class="vmsg">${e.message === "offline" ? "Pas de réseau et ce protocole n'a pas été téléchargé pour une utilisation hors ligne." : "Impossible d'ouvrir ce PDF."}</div>`;
+    return;
+  }
+  if (curDoc) curDoc.destroy();
+  curDoc = doc;
+  const toks = q ? tokens(q) : [];
+  await layoutPages(doc, toks);
+  $("zm").onclick = () => { zoom = Math.max(0.6, zoom / 1.25); layoutPages(doc, toks, true); };
+  $("zp").onclick = () => { zoom = Math.min(4, zoom * 1.25); layoutPages(doc, toks, true); };
+
+  if (toks.length) {
+    await loadTexte();
+    const pages = [];
+    const tx = TEXTE[id];
+    if (tx) tx.npages.forEach((pg, i) => { if (toks.some(t => pg.includes(t))) pages.push(i + 1); });
+    const h = $("hits");
+    h.classList.remove("hidden");
+    h.innerHTML = pages.length
+      ? `<span>« ${esc(q)} » : page${pages.length > 1 ? "s" : ""}</span>` + pages.map(n => `<button data-p="${n}">${n}</button>`).join("")
+      : `<span>« ${esc(q)} » figure dans le titre</span>`;
+    h.querySelectorAll("[data-p]").forEach(b => b.onclick = () => goPage(+b.dataset.p));
+  }
+  if (page > 1) goPage(page);
+}
+function goPage(n){
+  const el = document.querySelector(`.page[data-n="${n}"]`);
+  if (el) $("pages").scrollTo({ top: el.offsetTop - 8, behavior: "instant" });
+}
+async function layoutPages(doc, toks, keepPos){
+  const box = $("pages");
+  if (!box) return;
+  const ratio = keepPos && box.scrollHeight ? box.scrollTop / box.scrollHeight : 0;
+  const w = Math.min(box.clientWidth - 16, 900) * zoom;
+  box.innerHTML = "";
+  const first = await doc.getPage(1);
+  const vp1 = first.getViewport({ scale: 1 });
+  const holders = [];
+  for (let i = 1; i <= doc.numPages; i++) {
+    const div = document.createElement("div");
+    div.className = "page"; div.dataset.n = i;
+    div.style.width = w + "px"; div.style.height = (w * vp1.height / vp1.width) + "px";
+    box.appendChild(div); holders.push(div);
+  }
+  const dpr = Math.min(window.devicePixelRatio || 1, 3);
+  const drawn = new Set();
+  const draw = async div => {
+    const n = +div.dataset.n;
+    if (drawn.has(n)) return; drawn.add(n);
+    const pg = await doc.getPage(n);
+    const base = pg.getViewport({ scale: 1 });
+    const scale = w / base.width;
+    const vp = pg.getViewport({ scale: scale * dpr });
+    div.style.height = (base.height * scale) + "px";
+    const cv = document.createElement("canvas");
+    cv.width = Math.floor(vp.width); cv.height = Math.floor(vp.height);
+    div.appendChild(cv);
+    await pg.render({ canvasContext: cv.getContext("2d"), viewport: vp }).promise;
+    if (toks.length) markHits(pg, div, pg.getViewport({ scale }), toks);
+  };
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) draw(e.target); }), { root: box, rootMargin: "600px 0px" });
+  holders.forEach(h => io.observe(h));
+  const pg = () => {
+    const mid = box.scrollTop + box.clientHeight / 3;
+    let cur = 1; for (const h of holders) if (h.offsetTop <= mid) cur = +h.dataset.n;
+    $("pg").textContent = `${cur} / ${doc.numPages}`;
+  };
+  box.onscroll = pg; pg();
+  if (keepPos) box.scrollTop = ratio * box.scrollHeight;
+}
+const _mctx = document.createElement("canvas").getContext("2d");
+_mctx.font = "100px Helvetica, Arial, sans-serif";
+const measure = str => _mctx.measureText(str).width;
+// Surligne les mots recherchés sur la page (approximation au niveau de chaque fragment de texte)
+async function markHits(pg, div, vp, toks){
+  const tc = await pg.getTextContent();
+  for (const it of tc.items) {
+    if (!it.str) continue;
+    const n = norm(it.str);
+    for (const t of toks) {
+      let k = n.indexOf(t);
+      while (k >= 0) {
+        const [a, b, , , e, f] = pdfjs.Util.transform(vp.transform, it.transform);
+        const fh = Math.hypot(a, b) || 10;
+        const W = measure(it.str) || 1, sc = it.width * vp.scale / W;
+        const box = document.createElement("div");
+        box.className = "hlbox";
+        box.style.left = (e + measure(it.str.slice(0, k)) * sc) + "px"; box.style.top = (f - fh) + "px";
+        box.style.width = (measure(it.str.slice(k, k + t.length)) * sc) + "px"; box.style.height = (fh * 1.15) + "px";
+        div.appendChild(box);
+        k = n.indexOf(t, k + t.length);
+      }
+    }
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Navigation (le bouton retour d'Android fonctionne grâce à l'historique)
+// ---------------------------------------------------------------------------
+// Administration : appareils autorisés par service
+// ---------------------------------------------------------------------------
+async function renderAppareils(){
+  setHeader("Appareils autorisés", {back: true, home: true});
+  $("view").innerHTML = `<main><p class="hint" style="color:var(--muted)">Chargement…</p></main>`;
+  let r; try { r = await api("/admin", {action: "liste"}); } catch { r = {status: 0}; }
+  if (r.status !== 200) {
+    $("view").innerHTML = `<main><div class="empty">${r.status === 0 ? "Serveur d'accès injoignable (réseau ?)." : r.status === 403 ? "Cet appareil n'est pas enregistré comme administrateur." : "Erreur du serveur (" + r.status + ")."}</div></main>`;
+    return;
+  }
+  const d = s => s ? new Date(s).toLocaleDateString("fr-FR", {day: "2-digit", month: "2-digit", year: "2-digit"}) : "—";
+  $("view").innerHTML = `<main>${r.services.map(s => `<section class="dev-svc">
+      <h3>${esc(s.nom)} <small class="${s.appareils.length >= s.quota ? "plein" : ""}">${s.appareils.length} / ${s.quota}</small></h3>
+      ${s.appareils.length ? s.appareils.map(a => `<div class="dev"><div class="who"><b>${esc(a.nom || "Sans nom")}${a.moi ? " (cet appareil)" : ""}</b>
+        <small>${esc(a.modele || "")} · activé le ${d(a.cree)} · vu le ${d(a.vu)}</small></div>
+        <button data-sid="${esc(s.sid)}" data-id="${esc(a.id)}">Retirer</button></div>`).join("") : `<p class="hint" style="color:var(--muted);font-size:.85rem;margin:0 0 6px">Aucun appareil.</p>`}
+    </section>`).join("")}
+    <p class="sc-ref">Un appareil retiré est verrouillé à sa prochaine connexion au réseau. Un appareil inactif depuis ${r.inactif_jours} jours libère sa place automatiquement. Verrouiller l'appli depuis l'accueil libère aussi la place.</p></main>`;
+  $("view").querySelectorAll(".dev button").forEach(b => b.onclick = async () => {
+    b.disabled = true; b.textContent = "…";
+    let x; try { x = await api("/admin", {action: "retirer", sid: b.dataset.sid, id: b.dataset.id}); } catch { x = {status: 0}; }
+    if (x.status === 200) renderAppareils(); else { b.disabled = false; b.textContent = "Échec"; }
+  });
+}
+
+// ---------------------------------------------------------------------------
+async function route(){
+  if (!KEY) return;
+  const h = location.hash.slice(1);
+  const i = h.indexOf("?");
+  const path = i >= 0 ? h.slice(0, i) : h, qs = i >= 0 ? h.slice(i + 1) : "";
+  const parts = path.split("/").filter(Boolean).map(s => { try { return decodeURIComponent(s); } catch { return s; } });
+  if (!parts.length) return renderHome();
+  if (parts[0] === "antibio" || parts[0] === "debit") return renderApp(parts[0]);
+  if (parts[0] === "protocoles") return renderProtocoles(parts[1]);
+  if (parts[0] === "annuaire") return renderAnnuaire(parts[1]);
+  if (parts[0] === "scores") return renderScores(parts[1]);
+  if (parts[0] === "appareils" && CTX?.service === "admin") return renderAppareils();
+  if (parts[0] === "pdf") return renderPdf(parts[1], +parts[2] || 1, new URLSearchParams(qs || "").get("q") || "");
+  renderHome();
+}
+window.addEventListener("hashchange", route);
+$("back").onclick = () => { if (history.length > 1 && sessionStorage.getItem("nav")) history.back(); else location.hash = ""; };
+$("homeBtn").onclick = () => { location.hash = ""; };
+window.addEventListener("hashchange", () => sessionStorage.setItem("nav", "1"));
+$("unlock").onclick = tryUnlock;
+$("pwd").addEventListener("keydown", e => { if (e.key === "Enter") tryUnlock(); });
+start();
+
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+</script>
+</body>
+</html>

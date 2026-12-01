@@ -1,0 +1,2752 @@
+{
+ "scores": [
+  {
+   "id": "clif-c",
+   "nom": "CLIF-C (OF, ACLF, AD)",
+   "categorie": "Hépatologie",
+   "description": "Cirrhose avec décompensation aiguë : défaillances d'organes (CLIF-C OF), grade d'ACLF (EASL-CLIF), puis CLIF-C ACLF en cas d'ACLF ou CLIF-C AD en l'absence d'ACLF.",
+   "mots_cles": "cirrhose ACLF acute-on-chronic liver failure EASL CLIF-OF CLIF-SOFA AD décompensation",
+   "module": "clif",
+   "reference": "Mortalités prédites : formules du calculateur EF-CLIF (efclif.com). Jalan R et al. J Hepatol 2014;61:1038-47 (CLIF-C OF et ACLF) · Jalan R et al. J Hepatol 2015;62:831-40 (CLIF-C AD) · Moreau R et al. Gastroenterology 2013;144:1426-37 (grades ACLF) · Engelmann C et al. Crit Care 2018;22:254 · efclif.com"
+  },
+  {
+   "id": "imc",
+   "nom": "IMC — indice de masse corporelle",
+   "categorie": "Biométrie",
+   "description": "Body Mass Index (BMI) = poids / taille² (adulte).",
+   "mots_cles": "BMI body mass index obésité dénutrition corpulence",
+   "items": [
+    {
+     "id": "t",
+     "label": "Taille",
+     "type": "nombre",
+     "ligne": "tp",
+     "unite": "cm"
+    },
+    {
+     "id": "p",
+     "label": "Poids",
+     "type": "nombre",
+     "ligne": "tp",
+     "unite": "kg"
+    }
+   ],
+   "resultats": [
+    {
+     "label": "IMC",
+     "formule": "p/((t/100)**2)",
+     "unite": "kg/m²",
+     "decimales": 1,
+     "interpretation": [
+      {
+       "texte": "Maigreur / dénutrition (< 18,5)",
+       "niveau": 3,
+       "lt": 18.5
+      },
+      {
+       "texte": "Corpulence normale (18,5–24,9)",
+       "niveau": 1,
+       "lt": 25
+      },
+      {
+       "texte": "Surpoids (25–29,9)",
+       "niveau": 2,
+       "lt": 30
+      },
+      {
+       "texte": "Obésité modérée — classe I (30–34,9)",
+       "niveau": 2,
+       "lt": 35
+      },
+      {
+       "texte": "Obésité sévère — classe II (35–39,9)",
+       "niveau": 3,
+       "lt": 40
+      },
+      {
+       "texte": "Obésité morbide — classe III (≥ 40)",
+       "niveau": 3
+      }
+     ]
+    }
+   ],
+   "note": "Chez le sujet de 70 ans et plus, la HAS retient un seuil de dénutrition à IMC < 22. Chez l'enfant, utiliser les courbes de corpulence selon l'âge et le sexe.",
+   "reference": "OMS · HAS — Surpoids et obésité de l'enfant et de l'adolescent (2011) · HAS — Diagnostic de la dénutrition (2019, 2021) · MediCalcul"
+  },
+  {
+   "id": "surface-corporelle",
+   "nom": "Surface corporelle",
+   "categorie": "Biométrie",
+   "description": "Formule de Boyd (utilisée par MediCalcul), avec Mosteller et Du Bois pour comparaison.",
+   "mots_cles": "surface corporelle BSA body surface area Boyd Mosteller Dubois m2",
+   "items": [
+    {
+     "id": "t",
+     "label": "Taille",
+     "type": "nombre",
+     "ligne": "tp",
+     "unite": "cm"
+    },
+    {
+     "id": "p",
+     "label": "Poids",
+     "type": "nombre",
+     "ligne": "tp",
+     "unite": "kg"
+    }
+   ],
+   "resultats": [
+    {
+     "label": "Boyd",
+     "formule": "0.0003207*Math.pow(p*1000, 0.7285-0.0188*Math.log10(p*1000))*Math.pow(t,0.3)",
+     "unite": "m²",
+     "decimales": 2
+    },
+    {
+     "label": "Mosteller",
+     "formule": "Math.sqrt(t*p/3600)",
+     "unite": "m²",
+     "decimales": 2
+    },
+    {
+     "label": "Du Bois",
+     "formule": "0.007184*Math.pow(p,0.425)*Math.pow(t,0.725)",
+     "unite": "m²",
+     "decimales": 2
+    }
+   ],
+   "reference": "Boyd E. The growth of the surface area of the human body. 1935 · Mosteller RD. N Engl J Med 1987;317:1098 · Du Bois D, Du Bois EF. Arch Intern Med 1916;17:863-71 · SFMU · MediCalcul"
+  },
+  {
+   "id": "poids-ideal",
+   "nom": "Poids idéal théorique",
+   "categorie": "Biométrie",
+   "description": "Poids idéal (Devine, utilisé pour l'ARDSNet ; Lorentz) et poids ajusté si le poids réel est renseigné.",
+   "mots_cles": "poids idéal théorique PIT IBW ideal body weight Lorentz Devine Robinson poids ajusté",
+   "items": [
+    {
+     "id": "h",
+     "label": "Sexe",
+     "type": "choix",
+     "options": [
+      {
+       "label": "Homme",
+       "points": 1
+      },
+      {
+       "label": "Femme",
+       "points": 0
+      }
+     ],
+     "masquer_points": true
+    },
+    {
+     "id": "t",
+     "label": "Taille",
+     "type": "nombre",
+     "ligne": "tp2",
+     "unite": "cm"
+    },
+    {
+     "id": "p",
+     "label": "Poids réel",
+     "type": "nombre",
+     "ligne": "tp2",
+     "facultatif": true,
+     "unite": "kg"
+    }
+   ],
+   "resultats": [
+    {
+     "label": "Poids idéal (Devine / ARDSNet)",
+     "formule": "(h?50:45.5)+0.91*(t-152.4)",
+     "unite": "kg",
+     "decimales": 1
+    },
+    {
+     "label": "Poids idéal (Lorentz)",
+     "formule": "t-100-(t-150)/(h?4:2.5)",
+     "unite": "kg",
+     "decimales": 1
+    },
+    {
+     "label": "Poids ajusté (PI + 0,4 × (poids réel − PI))",
+     "formule": "ok(p) ? ((h?50:45.5)+0.91*(t-152.4)) + 0.4*(p-((h?50:45.5)+0.91*(t-152.4))) : NaN",
+     "unite": "kg",
+     "decimales": 1,
+     "masquer_si_vide": true
+    }
+   ],
+   "note": "Devine : 50 kg (H) ou 45,5 kg (F) + 0,91 × (taille − 152,4 cm). Lorentz : taille − 100 − (taille − 150) / 4 (H) ou / 2,5 (F). Le poids ajusté (facteur 0,4) sert notamment à doser certains médicaments chez l'obèse.",
+   "reference": "Devine BJ. Drug Intell Clin Pharm 1974;8:650-5 · ARDS Network. N Engl J Med 2000;342:1301-8 · Lorentz FH 1929 · MediCalcul"
+  },
+  {
+   "id": "volume-courant",
+   "nom": "Volume courant de ventilation (adulte)",
+   "categorie": "Ventilation",
+   "description": "Volume courant calculé sur le poids idéal théorique (formule ARDSNet).",
+   "mots_cles": "volume courant VT Vt ventilation protectrice SDRA ARDS ml/kg poids idéal",
+   "items": [
+    {
+     "id": "h",
+     "label": "Sexe",
+     "type": "choix",
+     "options": [
+      {
+       "label": "Homme",
+       "points": 1
+      },
+      {
+       "label": "Femme",
+       "points": 0
+      }
+     ],
+     "masquer_points": true
+    },
+    {
+     "id": "t",
+     "label": "Taille",
+     "type": "nombre",
+     "unite": "cm"
+    }
+   ],
+   "resultats": [
+    {
+     "label": "Poids idéal théorique",
+     "formule": "(h?50:45.5)+0.91*(t-152.4)",
+     "unite": "kg",
+     "decimales": 1
+    },
+    {
+     "label": "VT 6 mL/kg",
+     "formule": "6*((h?50:45.5)+0.91*(t-152.4))",
+     "unite": "mL",
+     "decimales": 0
+    },
+    {
+     "label": "VT 7 mL/kg",
+     "formule": "7*((h?50:45.5)+0.91*(t-152.4))",
+     "unite": "mL",
+     "decimales": 0
+    },
+    {
+     "label": "VT 8 mL/kg",
+     "formule": "8*((h?50:45.5)+0.91*(t-152.4))",
+     "unite": "mL",
+     "decimales": 0
+    }
+   ],
+   "note": "Ventilation protectrice : 6–8 mL/kg de poids idéal ; SDRA : 6 mL/kg (4–8 selon la pression de plateau).",
+   "reference": "ARDS Network. N Engl J Med 2000;342:1301-8 · SRLF/SFAR — Prise en charge du SDRA (2019) · MediCalcul"
+  },
+  {
+   "id": "glasgow",
+   "nom": "Score de Glasgow",
+   "categorie": "Neurologie",
+   "description": "Glasgow Coma Scale (GCS) : ouverture des yeux, réponse verbale, meilleure réponse motrice.",
+   "mots_cles": "Glasgow GCS coma conscience",
+   "items": [
+    {
+     "id": "y",
+     "label": "Ouverture des yeux (Y)",
+     "type": "choix",
+     "options": [
+      {
+       "label": "Spontanée",
+       "points": 4
+      },
+      {
+       "label": "À la demande",
+       "points": 3
+      },
+      {
+       "label": "À la douleur",
+       "points": 2
+      },
+      {
+       "label": "Aucune",
+       "points": 1
+      }
+     ]
+    },
+    {
+     "id": "v",
+     "label": "Réponse verbale (V)",
+     "type": "choix",
+     "options": [
+      {
+       "label": "Orientée",
+       "points": 5
+      },
+      {
+       "label": "Confuse",
+       "points": 4
+      },
+      {
+       "label": "Inappropriée",
+       "points": 3
+      },
+      {
+       "label": "Incompréhensible",
+       "points": 2
+      },
+      {
+       "label": "Aucune",
+       "points": 1
+      }
+     ]
+    },
+    {
+     "id": "m",
+     "label": "Meilleure réponse motrice (M)",
+     "type": "choix",
+     "options": [
+      {
+       "label": "Obéit à la demande",
+       "points": 6
+      },
+      {
+       "label": "Orientée à la douleur",
+       "points": 5
+      },
+      {
+       "label": "Évitement non adapté",
+       "points": 4
+      },
+      {
+       "label": "Décortication (flexion)",
+       "points": 3
+      },
+      {
+       "label": "Décérébration (extension)",
+       "points": 2
+      },
+      {
+       "label": "Aucune",
+       "points": 1
+      }
+     ]
+    }
+   ],
+   "max": 15,
+   "interpretation": [
+    {
+     "texte": "Atteinte légère (13–15)",
+     "niveau": 1,
+     "min": 13
+    },
+    {
+     "texte": "Atteinte modérée (9–12)",
+     "niveau": 2,
+     "min": 9
+    },
+    {
+     "texte": "Coma — atteinte grave (≤ 8) : protection des voies aériennes à discuter",
+     "niveau": 3
+    }
+   ],
+   "reference": "Teasdale G, Jennett B. Lancet 1974;2:81-4 · Teasdale G et al. Acta Neurochir Suppl 1979;28:13-6 · SFAR · MediCalcul"
+  },
+  {
+   "id": "rass",
+   "nom": "Échelle RASS",
+   "categorie": "Neurologie",
+   "description": "Richmond Agitation-Sedation Scale : sédation et agitation du patient de réanimation.",
+   "mots_cles": "RASS Richmond sédation agitation vigilance",
+   "items": [
+    {
+     "id": "r",
+     "label": "Niveau",
+     "type": "choix",
+     "options": [
+      {
+       "label": "+4 Combatif — danger immédiat envers l'équipe",
+       "points": 4
+      },
+      {
+       "label": "+3 Très agité — tire, arrache tuyaux ou cathéters, et/ou agressif",
+       "points": 3
+      },
+      {
+       "label": "+2 Agité — mouvements fréquents sans but, désadaptation au respirateur",
+       "points": 2
+      },
+      {
+       "label": "+1 Ne tient pas en place — anxieux, mouvements orientés, non agressifs",
+       "points": 1
+      },
+      {
+       "label": "0 Éveillé et calme",
+       "points": 0
+      },
+      {
+       "label": "−1 Somnolent — contact visuel à l'appel > 10 s",
+       "points": -1
+      },
+      {
+       "label": "−2 Diminution légère de la vigilance — contact visuel à l'appel < 10 s",
+       "points": -2
+      },
+      {
+       "label": "−3 Diminution modérée — mouvement à l'appel, sans contact visuel",
+       "points": -3
+      },
+      {
+       "label": "−4 Diminution profonde — aucun mouvement à l'appel, mouvement à la stimulation physique",
+       "points": -4
+      },
+      {
+       "label": "−5 Non réveillable — aucun mouvement à l'appel ni à la stimulation physique",
+       "points": -5
+      }
+     ],
+     "masquer_points": true
+    }
+   ],
+   "unite": "RASS",
+   "signe": true,
+   "interpretation": [
+    {
+     "texte": "Agitation",
+     "niveau": 3,
+     "min": 1
+    },
+    {
+     "texte": "Éveillé et calme",
+     "niveau": 1,
+     "min": 0
+    },
+    {
+     "texte": "Sédation légère",
+     "niveau": 1,
+     "min": -2
+    },
+    {
+     "texte": "Sédation modérée",
+     "niveau": 2,
+     "min": -3
+    },
+    {
+     "texte": "Sédation profonde",
+     "niveau": 3
+    }
+   ],
+   "note": "Stimulation physique : friction non nociceptive de l'épaule ou du sternum.",
+   "reference": "Sessler CN et al. Am J Respir Crit Care Med 2002;166:1338-44 · Chanques G et al. Ann Fr Anesth Réanim 2006 (version française) · MediCalcul"
+  },
+  {
+   "id": "qtc",
+   "nom": "QT corrigé",
+   "categorie": "Cardiologie",
+   "description": "QT corrigé selon la fréquence cardiaque : Bazett, Fridericia, Framingham, Hodges ; Rautaharju et Bogossian si QRS (et sexe) renseignés.",
+   "mots_cles": "QT QTc corrigé Bazett Fridericia Framingham Hodges Rautaharju Bogossian torsades",
+   "items": [
+    {
+     "id": "qt",
+     "label": "QT",
+     "type": "nombre",
+     "ligne": "ecg",
+     "unite": "ms"
+    },
+    {
+     "id": "fc",
+     "label": "FC",
+     "type": "nombre",
+     "ligne": "ecg",
+     "unite": "bpm"
+    },
+    {
+     "id": "qrs",
+     "label": "QRS",
+     "type": "nombre",
+     "ligne": "ecg",
+     "facultatif": true,
+     "unite": "ms"
+    },
+    {
+     "id": "h",
+     "label": "Sexe (pour Rautaharju)",
+     "type": "choix",
+     "options": [
+      {
+       "label": "Homme",
+       "points": 1
+      },
+      {
+       "label": "Femme",
+       "points": 0
+      }
+     ],
+     "masquer_points": true,
+     "facultatif": true
+    }
+   ],
+   "resultats": [
+    {
+     "label": "RR",
+     "formule": "60000/fc",
+     "unite": "ms",
+     "decimales": 0
+    },
+    {
+     "label": "Bazett",
+     "formule": "qt/Math.sqrt(60/fc)",
+     "unite": "ms",
+     "decimales": 0
+    },
+    {
+     "label": "Fridericia",
+     "formule": "qt/Math.cbrt(60/fc)",
+     "unite": "ms",
+     "decimales": 0
+    },
+    {
+     "label": "Framingham",
+     "formule": "qt+154*(1-60/fc)",
+     "unite": "ms",
+     "decimales": 0
+    },
+    {
+     "label": "Hodges",
+     "formule": "qt+1.75*(fc-60)",
+     "unite": "ms",
+     "decimales": 0
+    },
+    {
+     "label": "Rautaharju (QRS)",
+     "formule": "ok(qrs) && ok(h) ? qt-155*(60/fc-1)-0.93*(qrs-139)+(h?-22:-34) : NaN",
+     "unite": "ms",
+     "decimales": 0,
+     "masquer_si_vide": true
+    },
+    {
+     "label": "Bogossian (QRS ≥ 120 ms)",
+     "formule": "ok(qrs) ? qt-0.485*qrs : NaN",
+     "unite": "ms",
+     "decimales": 0,
+     "masquer_si_vide": true
+    }
+   ],
+   "note": "QTc allongé : > 450 ms (homme), > 460–470 ms (femme) ; > 500 ms ou allongement > 60 ms : risque élevé de torsades de pointes. Bazett surestime le QTc en tachycardie (Fridericia ou Framingham préférables). Bogossian : QT modifié en cas de bloc de branche.",
+   "reference": "Bazett HC. Heart 1920 · Fridericia LS 1920 · Sagie A et al. Am J Cardiol 1992 (Framingham) · Hodges M 1983 · Rautaharju PM et al. 2014 · Bogossian H et al. Europace 2014 · Rautaharju PM et al. Circulation 2009 (AHA/ACCF/HRS) · MediCalcul"
+  },
+  {
+   "id": "lee",
+   "nom": "Score de Lee (RCRI)",
+   "categorie": "Cardiologie",
+   "description": "Revised Cardiac Risk Index : risque cardiaque péri-opératoire en chirurgie non cardiaque. Risques actualisés (CCS 2017, Duceppe).",
+   "mots_cles": "Lee RCRI revised cardiac risk index préopératoire risque cardiaque chirurgie non cardiaque Duceppe CCS",
+   "items": [
+    {
+     "id": "f",
+     "label": "Facteurs de risque (1 point chacun)",
+     "type": "cases",
+     "options": [
+      {
+       "label": "Chirurgie à haut risque (intrapéritonéale, intrathoracique, vasculaire suprainguinale)",
+       "points": 1
+      },
+      {
+       "label": "Antécédent de cardiopathie ischémique",
+       "points": 1
+      },
+      {
+       "label": "Antécédent d'insuffisance cardiaque congestive",
+       "points": 1
+      },
+      {
+       "label": "Antécédent de pathologie cérébro-vasculaire (AVC, AIT)",
+       "points": 1
+      },
+      {
+       "label": "Diabète insulinodépendant",
+       "points": 1
+      },
+      {
+       "label": "Insuffisance rénale chronique (créatinine > 177 µmol/L ou 2 mg/dL)",
+       "points": 1
+      }
+     ]
+    }
+   ],
+   "max": 6,
+   "interpretation": [
+    {
+     "texte": "RCRI 0 — risque d'événement cardiaque majeur à 30 jours 3,9 % (classe I)",
+     "niveau": 1,
+     "max": 0
+    },
+    {
+     "texte": "RCRI 1 — risque 6,0 % (classe II)",
+     "niveau": 1,
+     "max": 1
+    },
+    {
+     "texte": "RCRI 2 — risque 10,1 % (classe III, risque élevé)",
+     "niveau": 2,
+     "max": 2
+    },
+    {
+     "texte": "RCRI ≥ 3 — risque 15,0 % (classe IV, risque élevé)",
+     "niveau": 3
+    }
+   ],
+   "note": "Risques actualisés (méta-analyse de Duceppe, recommandations CCS 2017) : décès, infarctus ou arrêt cardiaque à 30 jours, en incluant les infarctus détectés par la troponine. Risques de la publication de 1999 : 0,4 % / 0,9 % / 6,6 % / 11 %. RCRI ≥ 2 : évaluer la capacité fonctionnelle et discuter BNP/NT-proBNP et troponine. Score validé en chirurgie non urgente.",
+   "reference": "Lee TH et al. Circulation 1999;100:1043-9 · Duceppe E et al. Can J Cardiol 2017;33:17-32 (CCS) · Chan J. Evidence to Action (MDCalc) 2025 · MediCalcul"
+  },
+  {
+   "id": "qsofa",
+   "nom": "qSOFA",
+   "categorie": "Sepsis",
+   "description": "Quick SOFA : repérage hors réanimation des patients infectés à risque de mauvaise évolution.",
+   "mots_cles": "qSOFA quick SOFA sepsis",
+   "items": [
+    {
+     "id": "c",
+     "label": "Critères (1 point chacun)",
+     "type": "cases",
+     "options": [
+      {
+       "label": "Fréquence respiratoire ≥ 22/min",
+       "points": 1
+      },
+      {
+       "label": "Altération des fonctions supérieures (confusion, désorientation, Glasgow < 15)",
+       "points": 1
+      },
+      {
+       "label": "Pression artérielle systolique ≤ 100 mmHg",
+       "points": 1
+      }
+     ]
+    }
+   ],
+   "max": 3,
+   "interpretation": [
+    {
+     "texte": "qSOFA < 2",
+     "niveau": 1,
+     "max": 1
+    },
+    {
+     "texte": "qSOFA ≥ 2 : risque de mortalité par sepsis ≥ 10 % — rechercher des défaillances d'organes (SOFA)",
+     "niveau": 3
+    }
+   ],
+   "reference": "Singer M et al. JAMA 2016;315:801-10 (Sepsis-3) · Seymour CW et al. JAMA 2016;315:762-74 · MediCalcul"
+  },
+  {
+   "id": "sofa",
+   "nom": "Score SOFA (1996)",
+   "categorie": "Sepsis",
+   "description": "Sequential Organ Failure Assessment : défaillances d'organes (respiratoire, coagulation, foie, circulation, neurologique, rein).",
+   "mots_cles": "SOFA sequential organ failure assessment défaillance organes sepsis",
+   "items": [
+    {
+     "id": "resp",
+     "label": "Respiratoire — PaO₂/FiO₂ (mmHg)",
+     "type": "choix",
+     "options": [
+      {
+       "label": "≥ 400",
+       "points": 0
+      },
+      {
+       "label": "< 400",
+       "points": 1
+      },
+      {
+       "label": "< 300",
+       "points": 2
+      },
+      {
+       "label": "< 200 avec assistance ventilatoire",
+       "points": 3
+      },
+      {
+       "label": "< 100 avec assistance ventilatoire",
+       "points": 4
+      }
+     ]
+    },
+    {
+     "id": "plq",
+     "label": "Coagulation — plaquettes (G/L)",
+     "type": "choix",
+     "options": [
+      {
+       "label": "≥ 150",
+       "points": 0
+      },
+      {
+       "label": "< 150",
+       "points": 1
+      },
+      {
+       "label": "< 100",
+       "points": 2
+      },
+      {
+       "label": "< 50",
+       "points": 3
+      },
+      {
+       "label": "< 20",
+       "points": 4
+      }
+     ]
+    },
+    {
+     "id": "bili",
+     "label": "Foie — bilirubine (µmol/L)",
+     "type": "choix",
+     "options": [
+      {
+       "label": "< 20",
+       "points": 0
+      },
+      {
+       "label": "20–32",
+       "points": 1
+      },
+      {
+       "label": "33–101",
+       "points": 2
+      },
+      {
+       "label": "102–204",
+       "points": 3
+      },
+      {
+       "label": "> 204",
+       "points": 4
+      }
+     ]
+    },
+    {
+     "id": "cv",
+     "label": "Cardiovasculaire (catécholamines en µg/kg/min)",
+     "type": "choix",
+     "options": [
+      {
+       "label": "Pas d'hypotension",
+       "points": 0
+      },
+      {
+       "label": "PAM < 70 mmHg",
+       "points": 1
+      },
+      {
+       "label": "Dopamine ≤ 5 ou dobutamine (toute dose)",
+       "points": 2
+      },
+      {
+       "label": "Dopamine > 5, ou adrénaline ≤ 0,1, ou noradrénaline ≤ 0,1",
+       "points": 3
+      },
+      {
+       "label": "Dopamine > 15, ou adrénaline > 0,1, ou noradrénaline > 0,1",
+       "points": 4
+      }
+     ]
+    },
+    {
+     "id": "gcs",
+     "label": "Neurologique — score de Glasgow",
+     "type": "choix",
+     "options": [
+      {
+       "label": "15",
+       "points": 0
+      },
+      {
+       "label": "13–14",
+       "points": 1
+      },
+      {
+       "label": "10–12",
+       "points": 2
+      },
+      {
+       "label": "6–9",
+       "points": 3
+      },
+      {
+       "label": "< 6",
+       "points": 4
+      }
+     ]
+    },
+    {
+     "id": "rein",
+     "label": "Rénal — créatinine (µmol/L) ou diurèse",
+     "type": "choix",
+     "options": [
+      {
+       "label": "< 110",
+       "points": 0
+      },
+      {
+       "label": "110–170",
+       "points": 1
+      },
+      {
+       "label": "171–299",
+       "points": 2
+      },
+      {
+       "label": "300–440 ou diurèse < 500 mL/j",
+       "points": 3
+      },
+      {
+       "label": "> 440 ou diurèse < 200 mL/j",
+       "points": 4
+      }
+     ]
+    }
+   ],
+   "max": 24,
+   "interpretation": [
+    {
+     "texte": "Mortalité < 10 % (SOFA 0–6)",
+     "niveau": 1,
+     "max": 6
+    },
+    {
+     "texte": "Mortalité 15–20 % (SOFA 7–9)",
+     "niveau": 2,
+     "max": 9
+    },
+    {
+     "texte": "Mortalité 40–50 % (SOFA 10–12)",
+     "niveau": 3,
+     "max": 12
+    },
+    {
+     "texte": "Mortalité 50–60 % (SOFA 13–14)",
+     "niveau": 3,
+     "max": 14
+    },
+    {
+     "texte": "Mortalité > 80 % (SOFA 15)",
+     "niveau": 3,
+     "max": 15
+    },
+    {
+     "texte": "Mortalité > 90 % (SOFA ≥ 16)",
+     "niveau": 3
+    }
+   ],
+   "note": "Sepsis (Sepsis-3) : infection associée à une augmentation aiguë du SOFA ≥ 2 points. Catécholamines administrées depuis au moins 1 heure.",
+   "reference": "Vincent JL et al. Intensive Care Med 1996;22:707-10 · Ferreira FL et al. JAMA 2001;286:1754-8 · Singer M et al. JAMA 2016 · MediCalcul"
+  },
+  {
+   "id": "sofa-2",
+   "nom": "Score SOFA-2 (2025)",
+   "categorie": "Sepsis",
+   "description": "Version révisée du SOFA (Ranzani, JAMA 2025) : cerveau, respiratoire, cardiovasculaire, foie, rein, hémostase. Pire valeur des 24 h.",
+   "mots_cles": "SOFA-2 SOFA 2 sequential organ failure assessment 2025 défaillance organes sepsis",
+   "items": [
+    {
+     "id": "cer",
+     "label": "Cerveau — Glasgow",
+     "type": "choix",
+     "options": [
+      {
+       "label": "GCS 15",
+       "points": 0
+      },
+      {
+       "label": "GCS 13–14, ou traitement médicamenteux d'un délire",
+       "points": 1
+      },
+      {
+       "label": "GCS 9–12",
+       "points": 2
+      },
+      {
+       "label": "GCS 6–8",
+       "points": 3
+      },
+      {
+       "label": "GCS 3–5, ou absence de réponse à la douleur, ou myoclonies généralisées",
+       "points": 4
+      }
+     ],
+     "aide": "Patient sédaté : dernier GCS avant la sédation (inconnu : 0). Composantes non évaluables : meilleure réponse motrice."
+    },
+    {
+     "id": "resp",
+     "label": "Respiratoire — PaO₂/FiO₂ en mmHg (SpO₂/FiO₂)",
+     "type": "choix",
+     "options": [
+      {
+       "label": "> 300 (S/F > 300)",
+       "points": 0
+      },
+      {
+       "label": "≤ 300 (S/F ≤ 300)",
+       "points": 1
+      },
+      {
+       "label": "≤ 225 (S/F ≤ 250)",
+       "points": 2
+      },
+      {
+       "label": "≤ 150 (S/F ≤ 200) avec support ventilatoire avancé",
+       "points": 3
+      },
+      {
+       "label": "≤ 75 (S/F ≤ 120) avec support ventilatoire avancé, ou ECMO pour défaillance respiratoire",
+       "points": 4
+      }
+     ],
+     "aide": "Support avancé : OHD, CPAP, VNI, ventilation invasive, ventilation à domicile. Sans support avancé : 2 points au maximum (sauf support indisponible ou limitation thérapeutique). SpO₂/FiO₂ seulement si PaO₂ indisponible et SpO₂ < 98 %. 300 mmHg = 40 kPa."
+    },
+    {
+     "id": "cv",
+     "label": "Cardiovasculaire (noradrénaline + adrénaline, µg/kg/min, en base)",
+     "type": "choix",
+     "options": [
+      {
+       "label": "PAM ≥ 70 mmHg, sans vasopresseur ni inotrope",
+       "points": 0
+      },
+      {
+       "label": "PAM < 70 mmHg, sans vasopresseur ni inotrope",
+       "points": 1
+      },
+      {
+       "label": "Dose faible (≤ 0,2), ou tout autre vasopresseur ou inotrope",
+       "points": 2
+      },
+      {
+       "label": "Dose moyenne (> 0,2 à 0,4), ou dose faible + autre vasopresseur ou inotrope",
+       "points": 3
+      },
+      {
+       "label": "Dose élevée (> 0,4), ou dose moyenne + autre agent, ou assistance circulatoire mécanique",
+       "points": 4
+      }
+     ],
+     "aide": "Perfusion continue ≥ 1 h. Noradrénaline exprimée en base : 1 mg base = 2 mg de tartrate monohydraté. Dopamine seule : ≤ 20 µg/kg/min = 2, > 20–40 = 3, > 40 = 4. Assistance mécanique : ECMO VA, CPIA, LVAD, Impella (l'ECMO VA compte aussi en respiratoire). Vasopresseurs indisponibles : PAM ≥ 70 = 0, 60–69 = 1, 50–59 = 2, 40–49 = 3, < 40 = 4."
+    },
+    {
+     "id": "foie",
+     "label": "Foie — bilirubine totale",
+     "type": "choix",
+     "options": [
+      {
+       "label": "≤ 20,6 µmol/L (≤ 1,2 mg/dL)",
+       "points": 0
+      },
+      {
+       "label": "≤ 51,3 µmol/L (≤ 3,0 mg/dL)",
+       "points": 1
+      },
+      {
+       "label": "≤ 102,6 µmol/L (≤ 6,0 mg/dL)",
+       "points": 2
+      },
+      {
+       "label": "≤ 205 µmol/L (≤ 12,0 mg/dL)",
+       "points": 3
+      },
+      {
+       "label": "> 205 µmol/L (> 12,0 mg/dL)",
+       "points": 4
+      }
+     ]
+    },
+    {
+     "id": "rein",
+     "label": "Rein — créatinine ou diurèse",
+     "type": "choix",
+     "options": [
+      {
+       "label": "Créatinine ≤ 110 µmol/L (≤ 1,2 mg/dL)",
+       "points": 0
+      },
+      {
+       "label": "Créatinine ≤ 170 µmol/L, ou diurèse < 0,5 mL/kg/h pendant 6–12 h",
+       "points": 1
+      },
+      {
+       "label": "Créatinine ≤ 300 µmol/L, ou diurèse < 0,5 mL/kg/h ≥ 12 h",
+       "points": 2
+      },
+      {
+       "label": "Créatinine > 300 µmol/L, ou diurèse < 0,3 mL/kg/h ≥ 24 h, ou anurie ≥ 12 h",
+       "points": 3
+      },
+      {
+       "label": "EER en cours ou critères d'EER remplis (y compris EER chronique)",
+       "points": 4
+      }
+     ],
+     "aide": "Critères d'EER : créatinine > 110 µmol/L ou diurèse < 0,3 mL/kg/h > 6 h, ET K⁺ ≥ 6,0 mmol/L ou pH ≤ 7,20 avec HCO₃⁻ ≤ 12 mmol/L. EER intermittente : 4 points les jours sans séance jusqu'à son arrêt. EER à visée non rénale exclue."
+    },
+    {
+     "id": "plq",
+     "label": "Hémostase — plaquettes (G/L)",
+     "type": "choix",
+     "options": [
+      {
+       "label": "> 150",
+       "points": 0
+      },
+      {
+       "label": "≤ 150",
+       "points": 1
+      },
+      {
+       "label": "≤ 100",
+       "points": 2
+      },
+      {
+       "label": "≤ 80",
+       "points": 3
+      },
+      {
+       "label": "≤ 50",
+       "points": 4
+      }
+     ]
+    }
+   ],
+   "max": 24,
+   "note": "Valeurs manquantes : 0 le premier jour, puis report de la dernière valeur. La définition du sepsis (Sepsis-3 : augmentation aiguë ≥ 2 points) a été établie avec le SOFA original.",
+   "reference": "Ranzani OT et al. JAMA 2025;334:2090-103 · Moreno R et al. JAMA Netw Open 2025;8:e2545040"
+  },
+  {
+   "id": "macocha",
+   "nom": "Score MACOCHA",
+   "categorie": "Anesthésie — voies aériennes",
+   "description": "Prédiction de l'intubation difficile en réanimation.",
+   "mots_cles": "MACOCHA intubation difficile voies aériennes Mallampati",
+   "items": [
+    {
+     "id": "c",
+     "label": "Facteurs",
+     "type": "cases",
+     "options": [
+      {
+       "label": "Mallampati III ou IV (patient)",
+       "points": 5
+      },
+      {
+       "label": "Syndrome d'apnées obstructives du sommeil (patient)",
+       "points": 2
+      },
+      {
+       "label": "Mobilité réduite du rachis cervical (patient)",
+       "points": 1
+      },
+      {
+       "label": "Ouverture de bouche < 3 cm (patient)",
+       "points": 1
+      },
+      {
+       "label": "Coma — Glasgow < 8 (pathologie)",
+       "points": 1
+      },
+      {
+       "label": "Hypoxémie sévère — SpO₂ < 80 % (pathologie)",
+       "points": 1
+      },
+      {
+       "label": "Opérateur non anesthésiste ou non entraîné",
+       "points": 1
+      }
+     ]
+    }
+   ],
+   "max": 12,
+   "interpretation": [
+    {
+     "texte": "Score < 3 : intubation difficile peu probable",
+     "niveau": 1,
+     "max": 2
+    },
+    {
+     "texte": "Score ≥ 3 : intubation difficile prévisible — préparer la stratégie et le matériel",
+     "niveau": 3
+    }
+   ],
+   "note": "Non validé en pédiatrie.",
+   "reference": "De Jong A et al. Am J Respir Crit Care Med 2013;187:832-9 · SFAR/SRLF — Intubation en réanimation (2017) · MediCalcul"
+  },
+  {
+   "id": "cushman",
+   "nom": "Score de Cushman",
+   "categorie": "Addictologie",
+   "description": "Sévérité du syndrome de sevrage alcoolique (adulte).",
+   "mots_cles": "Cushman sevrage alcoolique alcool delirium tremens",
+   "items": [
+    {
+     "id": "fc",
+     "label": "Fréquence cardiaque (/min)",
+     "type": "choix",
+     "options": [
+      {
+       "label": "≤ 80",
+       "points": 0
+      },
+      {
+       "label": "81–100",
+       "points": 1
+      },
+      {
+       "label": "101–120",
+       "points": 2
+      },
+      {
+       "label": "> 120",
+       "points": 3
+      }
+     ]
+    },
+    {
+     "id": "age",
+     "label": "Âge",
+     "type": "nombre",
+     "ligne": "pas",
+     "titre_ligne": "Pression artérielle systolique (ajustée sur l'âge)",
+     "unite": "ans"
+    },
+    {
+     "id": "pas",
+     "label": "PAS",
+     "type": "nombre",
+     "ligne": "pas",
+     "aide": "Seuils PAS : 18–30 ans 126/136/146 mmHg ; 31–50 ans 136/146/156 ; > 50 ans 146/156/166 (1, 2, 3 points).",
+     "unite": "mmHg"
+    },
+    {
+     "id": "fr",
+     "label": "Fréquence respiratoire (/min)",
+     "type": "choix",
+     "options": [
+      {
+       "label": "≤ 15",
+       "points": 0
+      },
+      {
+       "label": "16–25",
+       "points": 1
+      },
+      {
+       "label": "26–35",
+       "points": 2
+      },
+      {
+       "label": "> 35",
+       "points": 3
+      }
+     ]
+    },
+    {
+     "id": "tr",
+     "label": "Tremblements",
+     "type": "choix",
+     "options": [
+      {
+       "label": "Absents",
+       "points": 0
+      },
+      {
+       "label": "Main en extension",
+       "points": 1
+      },
+      {
+       "label": "Membre supérieur",
+       "points": 2
+      },
+      {
+       "label": "Généralisés",
+       "points": 3
+      }
+     ]
+    },
+    {
+     "id": "su",
+     "label": "Sueurs",
+     "type": "choix",
+     "options": [
+      {
+       "label": "Absentes",
+       "points": 0
+      },
+      {
+       "label": "Paumes",
+       "points": 1
+      },
+      {
+       "label": "Paumes et front",
+       "points": 2
+      },
+      {
+       "label": "Généralisées",
+       "points": 3
+      }
+     ]
+    },
+    {
+     "id": "ag",
+     "label": "Agitation",
+     "type": "choix",
+     "options": [
+      {
+       "label": "Absente",
+       "points": 0
+      },
+      {
+       "label": "Discrète",
+       "points": 1
+      },
+      {
+       "label": "Généralisée mais contrôlable",
+       "points": 2
+      },
+      {
+       "label": "Généralisée, incontrôlable",
+       "points": 3
+      }
+     ]
+    },
+    {
+     "id": "ts",
+     "label": "Troubles sensoriels",
+     "type": "choix",
+     "options": [
+      {
+       "label": "Absents",
+       "points": 0
+      },
+      {
+       "label": "Phono-photophobie, prurit",
+       "points": 1
+      },
+      {
+       "label": "Hallucinations critiquées",
+       "points": 2
+      },
+      {
+       "label": "Hallucinations non critiquées",
+       "points": 3
+      }
+     ]
+    }
+   ],
+   "formule": "fc+fr+tr+su+ag+ts+((x)=>x>145?3:x>135?2:x>125?1:0)(pas-(age>50?20:age>30?10:0))",
+   "max": 21,
+   "interpretation": [
+    {
+     "texte": "Sevrage contrôlé (< 7)",
+     "niveau": 1,
+     "max": 6
+    },
+    {
+     "texte": "Sevrage modéré (7–14)",
+     "niveau": 2,
+     "max": 14
+    },
+    {
+     "texte": "Sevrage sévère (≥ 15)",
+     "niveau": 3
+    }
+   ],
+   "reference": "Cushman P et al. Alcohol Clin Exp Res 1985;9:103-8 · SFA — Conférence de consensus sevrage alcoolique 1999 · MediCalcul"
+  },
+  {
+   "id": "child-pugh",
+   "nom": "Score de Child-Pugh",
+   "categorie": "Hépatologie",
+   "description": "Sévérité de la cirrhose.",
+   "mots_cles": "Child Pugh Turcotte cirrhose insuffisance hépatique",
+   "items": [
+    {
+     "id": "b",
+     "label": "Bilirubine totale",
+     "type": "choix",
+     "options": [
+      {
+       "label": "< 35 µmol/L (< 2 mg/dL)",
+       "points": 1
+      },
+      {
+       "label": "35–50 µmol/L (2–3 mg/dL)",
+       "points": 2
+      },
+      {
+       "label": "> 50 µmol/L (> 3 mg/dL)",
+       "points": 3
+      }
+     ]
+    },
+    {
+     "id": "a",
+     "label": "Albumine",
+     "type": "choix",
+     "options": [
+      {
+       "label": "> 35 g/L",
+       "points": 1
+      },
+      {
+       "label": "28–35 g/L",
+       "points": 2
+      },
+      {
+       "label": "< 28 g/L",
+       "points": 3
+      }
+     ]
+    },
+    {
+     "id": "as",
+     "label": "Ascite",
+     "type": "choix",
+     "options": [
+      {
+       "label": "Absente",
+       "points": 1
+      },
+      {
+       "label": "Modérée (minime ou contrôlée)",
+       "points": 2
+      },
+      {
+       "label": "Permanente (abondante ou réfractaire)",
+       "points": 3
+      }
+     ]
+    },
+    {
+     "id": "tp",
+     "label": "TP (ou INR)",
+     "type": "choix",
+     "options": [
+      {
+       "label": "> 50 % (INR < 1,7)",
+       "points": 1
+      },
+      {
+       "label": "40–50 % (INR 1,7–2,3)",
+       "points": 2
+      },
+      {
+       "label": "< 40 % (INR > 2,3)",
+       "points": 3
+      }
+     ]
+    },
+    {
+     "id": "e",
+     "label": "Encéphalopathie hépatique",
+     "type": "choix",
+     "options": [
+      {
+       "label": "Absente",
+       "points": 1
+      },
+      {
+       "label": "Modérée (grade I–II, ou contrôlée)",
+       "points": 2
+      },
+      {
+       "label": "Invalidante (grade III–IV)",
+       "points": 3
+      }
+     ]
+    }
+   ],
+   "max": 15,
+   "interpretation": [
+    {
+     "texte": "Classe A (5–6)",
+     "niveau": 1,
+     "max": 6
+    },
+    {
+     "texte": "Classe B (7–9)",
+     "niveau": 2,
+     "max": 9
+    },
+    {
+     "texte": "Classe C (10–15)",
+     "niveau": 3
+    }
+   ],
+   "reference": "Child CG, Turcotte JG 1964 · Pugh RN et al. Br J Surg 1973;60:646-9 · MediCalcul"
+  },
+  {
+   "id": "meld",
+   "nom": "Score MELD (et MELD-Na)",
+   "categorie": "Hépatologie",
+   "description": "Model for End-stage Liver Disease : pronostic de la cirrhose ; MELD-Na si la natrémie est renseignée.",
+   "mots_cles": "MELD MELD-Na cirrhose transplantation hépatique",
+   "items": [
+    {
+     "id": "b",
+     "label": "Bilirubine totale",
+     "type": "nombre",
+     "unites": [
+      {
+       "label": "µmol/L",
+       "facteur": 1
+      },
+      {
+       "label": "mg/L",
+       "facteur": 1.71
+      },
+      {
+       "label": "mg/dL",
+       "facteur": 17.1
+      }
+     ]
+    },
+    {
+     "id": "inr",
+     "label": "INR",
+     "type": "nombre"
+    },
+    {
+     "id": "c",
+     "label": "Créatinine",
+     "type": "nombre",
+     "unites": [
+      {
+       "label": "µmol/L",
+       "facteur": 1
+      },
+      {
+       "label": "mg/L",
+       "facteur": 8.84
+      },
+      {
+       "label": "mg/dL",
+       "facteur": 88.4
+      }
+     ]
+    },
+    {
+     "id": "d",
+     "label": "Dialyse (≥ 2 séances ou 24 h d'EER continue dans la semaine)",
+     "type": "choix",
+     "options": [
+      {
+       "label": "Non",
+       "points": 0
+      },
+      {
+       "label": "Oui",
+       "points": 1
+      }
+     ],
+     "masquer_points": true
+    },
+    {
+     "id": "na",
+     "label": "Natrémie",
+     "type": "nombre",
+     "facultatif": true,
+     "unite": "mmol/L"
+    }
+   ],
+   "resultats": [
+    {
+     "label": "MELD",
+     "formule": "Math.round(10*(0.378*Math.log(Math.max(b/17.1,1))+1.12*Math.log(Math.max(inr,1))+0.957*Math.log(d?4:Math.min(Math.max(c/88.4,1),4))+0.643))",
+     "decimales": 0,
+     "interpretation": [
+      {
+       "texte": "Mortalité à 3 mois ≈ 2 % (< 10)",
+       "niveau": 1,
+       "lt": 10
+      },
+      {
+       "texte": "Mortalité à 3 mois ≈ 6 % (10–19)",
+       "niveau": 2,
+       "lt": 20
+      },
+      {
+       "texte": "Mortalité à 3 mois ≈ 20 % (20–29)",
+       "niveau": 3,
+       "lt": 30
+      },
+      {
+       "texte": "Mortalité à 3 mois ≈ 50 % (30–39)",
+       "niveau": 3,
+       "lt": 40
+      },
+      {
+       "texte": "Mortalité à 3 mois ≈ 70 % (≥ 40)",
+       "niveau": 3
+      }
+     ]
+    },
+    {
+     "label": "MELD-Na",
+     "formule": "ok(na) ? ((m,n)=>Math.round(m>11 ? m+1.32*(137-n)-0.033*m*(137-n) : m))(10*(0.378*Math.log(Math.max(b/17.1,1))+1.12*Math.log(Math.max(inr,1))+0.957*Math.log(d?4:Math.min(Math.max(c/88.4,1),4))+0.643), Math.min(Math.max(na,125),137)) : NaN",
+     "decimales": 0,
+     "masquer_si_vide": true
+    }
+   ],
+   "note": "Valeurs < 1 (bilirubine et créatinine en mg/dL, INR) ramenées à 1 ; créatinine plafonnée à 4 mg/dL (fixée à 4 en cas de dialyse). MELD-Na (UNOS 2016) : natrémie bornée entre 125 et 137 mmol/L, appliqué si MELD > 11. Mortalités indicatives (Wiesner 2003).",
+   "reference": "Kamath PS et al. Hepatology 2001;33:464-70 · Wiesner R et al. Gastroenterology 2003;124:91-6 · Kim WR et al. N Engl J Med 2008;359:1018-26 (MELD-Na) · UNOS/OPTN · MediCalcul"
+  },
+  {
+   "id": "maddrey",
+   "nom": "Score de Maddrey",
+   "categorie": "Hépatologie",
+   "description": "Fonction discriminante de Maddrey : gravité de l'hépatite alcoolique aiguë.",
+   "mots_cles": "Maddrey fonction discriminante hépatite alcoolique corticoïdes",
+   "items": [
+    {
+     "id": "tq",
+     "label": "Temps de Quick patient",
+     "type": "nombre",
+     "ligne": "tq",
+     "unite": "s"
+    },
+    {
+     "id": "tem",
+     "label": "Temps de Quick témoin",
+     "type": "nombre",
+     "ligne": "tq",
+     "facultatif": true,
+     "placeholder": "12,3",
+     "aide": "Témoin non renseigné : 12,3 s.",
+     "unite": "s"
+    },
+    {
+     "id": "b",
+     "label": "Bilirubine totale",
+     "type": "nombre",
+     "unites": [
+      {
+       "label": "µmol/L",
+       "facteur": 1
+      },
+      {
+       "label": "mg/L",
+       "facteur": 1.71
+      },
+      {
+       "label": "mg/dL",
+       "facteur": 17.1
+      }
+     ]
+    }
+   ],
+   "resultats": [
+    {
+     "label": "Score de Maddrey",
+     "formule": "4.6*(tq-(ok(tem)?tem:12.3))+b/17.1",
+     "decimales": 1,
+     "interpretation": [
+      {
+       "texte": "< 32 : hépatite alcoolique non sévère",
+       "niveau": 1,
+       "lt": 32
+      },
+      {
+       "texte": "≥ 32 : hépatite alcoolique sévère — corticothérapie à discuter (mortalité à 1 mois 30–50 % sans traitement)",
+       "niveau": 3
+      }
+     ]
+    }
+   ],
+   "reference": "Maddrey WC et al. Gastroenterology 1978;75:193-9 · Carithers RL et al. Ann Intern Med 1989 · EASL Clinical Practice Guidelines — alcohol-related liver disease (2018) · MediCalcul"
+  },
+  {
+   "id": "natremie-corrigee",
+   "nom": "Natrémie corrigée",
+   "categorie": "Métabolisme — électrolytes",
+   "description": "Natrémie corrigée par la glycémie (Katz, Hillier) ; correction MediCalcul complète si protides et triglycérides sont renseignés.",
+   "mots_cles": "natrémie corrigée sodium hyperglycémie pseudo-hyponatrémie Katz Hillier",
+   "items": [
+    {
+     "id": "na",
+     "label": "Natrémie",
+     "type": "nombre",
+     "unite": "mmol/L"
+    },
+    {
+     "id": "g",
+     "label": "Glycémie",
+     "type": "nombre",
+     "unites": [
+      {
+       "label": "mmol/L",
+       "facteur": 1
+      },
+      {
+       "label": "g/L",
+       "facteur": 5.55
+      }
+     ]
+    },
+    {
+     "id": "pr",
+     "label": "Protides",
+     "type": "nombre",
+     "ligne": "pt",
+     "facultatif": true,
+     "unite": "g/L"
+    },
+    {
+     "id": "tg",
+     "label": "Triglycérides",
+     "type": "nombre",
+     "ligne": "pt",
+     "facultatif": true,
+     "unite": "g/L"
+    }
+   ],
+   "resultats": [
+    {
+     "label": "Corrigée glycémie (Katz, 1,6 / 5,5 mmol/L)",
+     "formule": "na+0.3*(g-5)",
+     "unite": "mmol/L",
+     "decimales": 0,
+     "interpretation": [
+      {
+       "texte": "Hyponatrémie",
+       "niveau": 2,
+       "lt": 135
+      },
+      {
+       "texte": "Normale (135–145)",
+       "niveau": 1,
+       "max": 145
+      },
+      {
+       "texte": "Hypernatrémie",
+       "niveau": 2
+      }
+     ]
+    },
+    {
+     "label": "Corrigée glycémie (Hillier, 2,4 / 5,5 mmol/L)",
+     "formule": "na+0.43*(g-5.5)",
+     "unite": "mmol/L",
+     "decimales": 0
+    },
+    {
+     "label": "Corrigée glycémie + protides + TG (MediCalcul)",
+     "formule": "ok(pr)&&ok(tg) ? na+0.3*(g-5)+0.025*pr+0.2*tg : NaN",
+     "unite": "mmol/L",
+     "decimales": 0,
+     "masquer_si_vide": true,
+     "interpretation": [
+      {
+       "texte": "Hors norme (131–151 mmol/L avec cette correction)",
+       "niveau": 2,
+       "lt": 131
+      },
+      {
+       "texte": "Normale (131–151 mmol/L avec cette correction)",
+       "niveau": 1,
+       "max": 151
+      },
+      {
+       "texte": "Hors norme (131–151 mmol/L avec cette correction)",
+       "niveau": 2
+      }
+     ]
+    }
+   ],
+   "note": "La correction Hillier (2,4 mmol/L par 5,5 mmol/L de glucose au-dessus de 5,5) est plus juste au-delà de 22 mmol/L de glycémie. Les dosages par électrode directe (gaz du sang) ne sont pas affectés par les protides et les lipides.",
+   "reference": "Katz MA. N Engl J Med 1973;289:843-4 · Hillier TA et al. Am J Med 1999;106:399-403 · MediCalcul"
+  },
+  {
+   "id": "calcemie-corrigee",
+   "nom": "Calcémie corrigée",
+   "categorie": "Métabolisme — électrolytes",
+   "description": "Calcémie corrigée par l'albuminémie ou par la protidémie.",
+   "mots_cles": "calcémie corrigée calcium albumine protides hypocalcémie hypercalcémie",
+   "items": [
+    {
+     "id": "ca",
+     "label": "Calcémie totale",
+     "type": "nombre",
+     "unites": [
+      {
+       "label": "mmol/L",
+       "facteur": 1
+      },
+      {
+       "label": "mg/L",
+       "facteur": 0.02495
+      }
+     ]
+    },
+    {
+     "id": "alb",
+     "label": "Albumine",
+     "type": "nombre",
+     "ligne": "ap",
+     "facultatif": true,
+     "unite": "g/L"
+    },
+    {
+     "id": "pr",
+     "label": "Protides",
+     "type": "nombre",
+     "ligne": "ap",
+     "facultatif": true,
+     "unite": "g/L"
+    }
+   ],
+   "resultats": [
+    {
+     "label": "Corrigée par l'albumine",
+     "formule": "ok(alb) ? ca+0.025*(40-alb) : NaN",
+     "unite": "mmol/L",
+     "decimales": 2,
+     "masquer_si_vide": true,
+     "interpretation": [
+      {
+       "texte": "Hypocalcémie",
+       "niveau": 2,
+       "lt": 2.2
+      },
+      {
+       "texte": "Normale (2,20–2,60)",
+       "niveau": 1,
+       "max": 2.6
+      },
+      {
+       "texte": "Hypercalcémie",
+       "niveau": 3
+      }
+     ]
+    },
+    {
+     "label": "Corrigée par les protides",
+     "formule": "ok(pr) ? ca/(pr/160+0.55) : NaN",
+     "unite": "mmol/L",
+     "decimales": 2,
+     "masquer_si_vide": true,
+     "interpretation": [
+      {
+       "texte": "Hypocalcémie",
+       "niveau": 2,
+       "lt": 2.2
+      },
+      {
+       "texte": "Normale (2,20–2,60)",
+       "niveau": 1,
+       "max": 2.6
+      },
+      {
+       "texte": "Hypercalcémie",
+       "niveau": 3
+      }
+     ]
+    }
+   ],
+   "note": "Renseigner l'albumine et/ou les protides. En cas de gammapathie monoclonale, utiliser uniquement la correction par l'albumine. Le calcium ionisé reste la référence en réanimation.",
+   "reference": "Payne RB et al. Br Med J 1973;4:643-6 · MediCalcul"
+  },
+  {
+   "id": "trou-anionique",
+   "nom": "Trou anionique plasmatique",
+   "categorie": "Métabolisme — acide-base",
+   "description": "Trou anionique plasmatique, avec ou sans potassium, et corrigé par l'albuminémie.",
+   "mots_cles": "trou anionique plasmatique anion gap acidose métabolique",
+   "items": [
+    {
+     "id": "na",
+     "label": "Na⁺",
+     "type": "nombre",
+     "ligne": "io1",
+     "unite": "mmol/L"
+    },
+    {
+     "id": "cl",
+     "label": "Cl⁻",
+     "type": "nombre",
+     "ligne": "io1",
+     "unite": "mmol/L"
+    },
+    {
+     "id": "hco3",
+     "label": "HCO₃⁻",
+     "type": "nombre",
+     "ligne": "io1",
+     "unite": "mmol/L"
+    },
+    {
+     "id": "k",
+     "label": "K⁺",
+     "type": "nombre",
+     "ligne": "io2",
+     "facultatif": true,
+     "unite": "mmol/L"
+    },
+    {
+     "id": "alb",
+     "label": "Albumine",
+     "type": "nombre",
+     "ligne": "io2",
+     "facultatif": true,
+     "unite": "g/L"
+    }
+   ],
+   "resultats": [
+    {
+     "label": "TA = Na − (Cl + HCO₃)",
+     "formule": "na-cl-hco3",
+     "unite": "mmol/L",
+     "decimales": 1,
+     "interpretation": [
+      {
+       "texte": "Bas (normale 12 ± 4)",
+       "niveau": 2,
+       "lt": 8
+      },
+      {
+       "texte": "Normal (12 ± 4)",
+       "niveau": 1,
+       "max": 16
+      },
+      {
+       "texte": "Élevé (> 16) : acidose à trou anionique augmenté",
+       "niveau": 3
+      }
+     ]
+    },
+    {
+     "label": "TA avec K = Na + K − (Cl + HCO₃)",
+     "formule": "ok(k) ? na+k-cl-hco3 : NaN",
+     "unite": "mmol/L",
+     "decimales": 1,
+     "masquer_si_vide": true,
+     "interpretation": [
+      {
+       "texte": "Bas (normale 16 ± 4)",
+       "niveau": 2,
+       "lt": 12
+      },
+      {
+       "texte": "Normal (16 ± 4)",
+       "niveau": 1,
+       "max": 20
+      },
+      {
+       "texte": "Élevé (> 20)",
+       "niveau": 3
+      }
+     ]
+    },
+    {
+     "label": "TA corrigé par l'albumine (sans K)",
+     "formule": "ok(alb) ? na-cl-hco3+0.25*(40-alb) : NaN",
+     "unite": "mmol/L",
+     "decimales": 1,
+     "masquer_si_vide": true,
+     "interpretation": [
+      {
+       "texte": "Bas",
+       "niveau": 2,
+       "lt": 8
+      },
+      {
+       "texte": "Normal (12 ± 4)",
+       "niveau": 1,
+       "max": 16
+      },
+      {
+       "texte": "Élevé (> 16)",
+       "niveau": 3
+      }
+     ]
+    }
+   ],
+   "note": "Correction (Figge) : + 0,25 mmol/L par g/L d'albumine en dessous de 40 g/L.",
+   "reference": "Emmett M, Narins RG. Medicine 1977;56:38-54 · Figge J et al. Crit Care Med 1998;26:1807-10 · MediCalcul"
+  },
+  {
+   "id": "trou-anionique-urinaire",
+   "nom": "Trou anionique urinaire",
+   "categorie": "Métabolisme — acide-base",
+   "description": "Trou anionique urinaire (Na + K − Cl) : orientation d'une acidose métabolique à trou anionique plasmatique normal.",
+   "mots_cles": "trou anionique urinaire anion gap urinaire acidose tubulaire hyperchlorémique",
+   "items": [
+    {
+     "id": "na",
+     "label": "Na⁺ urinaire",
+     "type": "nombre",
+     "ligne": "u",
+     "unite": "mmol/L"
+    },
+    {
+     "id": "k",
+     "label": "K⁺ urinaire",
+     "type": "nombre",
+     "ligne": "u",
+     "unite": "mmol/L"
+    },
+    {
+     "id": "cl",
+     "label": "Cl⁻ urinaire",
+     "type": "nombre",
+     "ligne": "u",
+     "unite": "mmol/L"
+    }
+   ],
+   "resultats": [
+    {
+     "label": "TA urinaire",
+     "formule": "na+k-cl",
+     "unite": "mmol/L",
+     "decimales": 0,
+     "signe": true,
+     "interpretation": [
+      {
+       "texte": "Négatif : excrétion d'NH₄⁺ conservée — origine extra-rénale (pertes digestives)",
+       "niveau": 1,
+       "lt": 0
+      },
+      {
+       "texte": "Positif : défaut d'excrétion d'NH₄⁺ — origine rénale (acidose tubulaire)",
+       "niveau": 2
+      }
+     ]
+    }
+   ],
+   "note": "Valable en acidose métabolique hyperchlorémique ; non interprétable si cétonurie, anions non mesurés urinaires, ou Na urinaire < 20 mmol/L.",
+   "reference": "Kim GH et al. Am J Kidney Dis 1996;27:42-7 · Batlle DC et al. N Engl J Med 1988;318:594-9 · MediCalcul"
+  },
+  {
+   "id": "clairance-mesuree",
+   "nom": "Clairance de la créatinine mesurée",
+   "categorie": "Néphrologie",
+   "description": "Clairance urinaire de la créatinine sur un recueil des urines.",
+   "mots_cles": "clairance créatinine mesurée urinaire recueil urines 24h DFG",
+   "items": [
+    {
+     "id": "du",
+     "label": "Durée du recueil",
+     "type": "nombre",
+     "ligne": "r",
+     "placeholder": "24",
+     "unite": "h"
+    },
+    {
+     "id": "vol",
+     "label": "Volume urinaire",
+     "type": "nombre",
+     "ligne": "r",
+     "unite": "mL"
+    },
+    {
+     "id": "cu",
+     "label": "Créatinine urinaire",
+     "type": "nombre",
+     "unites": [
+      {
+       "label": "mmol/L",
+       "facteur": 1000
+      },
+      {
+       "label": "µmol/L",
+       "facteur": 1
+      },
+      {
+       "label": "mg/mL",
+       "facteur": 8840
+      }
+     ]
+    },
+    {
+     "id": "cp",
+     "label": "Créatinine plasmatique",
+     "type": "nombre",
+     "unites": [
+      {
+       "label": "µmol/L",
+       "facteur": 1
+      },
+      {
+       "label": "mg/L",
+       "facteur": 8.84
+      },
+      {
+       "label": "mg/dL",
+       "facteur": 88.4
+      }
+     ]
+    }
+   ],
+   "resultats": [
+    {
+     "label": "Clairance",
+     "formule": "cu*vol/(cp*du*60)",
+     "unite": "mL/min",
+     "decimales": 0,
+     "interpretation": [
+      {
+       "texte": "Valeurs usuelles : homme 120 ± 20, femme 95 ± 20 mL/min (adulte, SC ≈ 1,73 m²)",
+       "niveau": 0
+      }
+     ]
+    }
+   ],
+   "reference": "Clairance = (créatinine urinaire × volume) / (créatinine plasmatique × durée en min) · MediCalcul"
+  },
+  {
+   "id": "4t",
+   "nom": "Score 4T (TIH)",
+   "categorie": "Hématologie",
+   "description": "Probabilité pré-test de thrombopénie induite par l'héparine de type II.",
+   "mots_cles": "4T TIH HIT thrombopénie induite héparine",
+   "items": [
+    {
+     "id": "t",
+     "label": "Thrombopénie",
+     "type": "choix",
+     "options": [
+      {
+       "label": "Chute > 50 % et nadir ≥ 20 G/L",
+       "points": 2
+      },
+      {
+       "label": "Chute 30–50 % ou nadir 10–19 G/L",
+       "points": 1
+      },
+      {
+       "label": "Chute < 30 % ou nadir < 10 G/L",
+       "points": 0
+      }
+     ]
+    },
+    {
+     "id": "d",
+     "label": "Délai d'apparition",
+     "type": "choix",
+     "options": [
+      {
+       "label": "J5–J10, ou ≤ J1 si héparine dans les 30 jours précédents",
+       "points": 2
+      },
+      {
+       "label": "Compatible J5–J10 mais incertain, > J10, ou ≤ J1 si héparine 30–100 jours avant",
+       "points": 1
+      },
+      {
+       "label": "< J4 sans exposition récente à l'héparine",
+       "points": 0
+      }
+     ]
+    },
+    {
+     "id": "th",
+     "label": "Thrombose ou autre manifestation",
+     "type": "choix",
+     "options": [
+      {
+       "label": "Thrombose nouvelle prouvée, nécrose cutanée au point d'injection, ou réaction systémique après bolus d'HNF",
+       "points": 2
+      },
+      {
+       "label": "Thrombose progressive ou récidivante, lésions cutanées non nécrotiques, ou thrombose suspectée non prouvée",
+       "points": 1
+      },
+      {
+       "label": "Aucune",
+       "points": 0
+      }
+     ]
+    },
+    {
+     "id": "a",
+     "label": "Autre cause de thrombopénie",
+     "type": "choix",
+     "options": [
+      {
+       "label": "Aucune autre cause évidente",
+       "points": 2
+      },
+      {
+       "label": "Autre cause possible",
+       "points": 1
+      },
+      {
+       "label": "Autre cause certaine",
+       "points": 0
+      }
+     ]
+    }
+   ],
+   "max": 8,
+   "interpretation": [
+    {
+     "texte": "Probabilité faible (0–3)",
+     "niveau": 1,
+     "max": 3
+    },
+    {
+     "texte": "Probabilité intermédiaire (4–5)",
+     "niveau": 2,
+     "max": 5
+    },
+    {
+     "texte": "Probabilité élevée (6–8)",
+     "niveau": 3
+    }
+   ],
+   "note": "Probabilité faible : TIH peu probable, dosage des anticorps généralement non nécessaire. Intermédiaire ou élevée : arrêt de l'héparine, anticoagulant alternatif, recherche d'anticorps anti-PF4.",
+   "reference": "Lo GK et al. J Thromb Haemost 2006;4:759-65 · Cuker A et al. Blood 2012;120:4160-7 · GFHT — TIH (2019) · MediCalcul"
+  },
+  {
+   "id": "vocal-penn",
+   "nom": "VOCAL-Penn (chirurgie et cirrhose)",
+   "categorie": "Hépatologie",
+   "description": "Risque de mortalité post-opératoire à 30, 90 et 180 jours et de décompensation à 90 jours chez le patient cirrhotique opéré (chirurgie non hépatique, non transplantation).",
+   "mots_cles": "VOCAL Penn cirrhose chirurgie risque opératoire mortalité post-opératoire décompensation préopératoire",
+   "items": [
+    {
+     "id": "cat",
+     "label": "Type de chirurgie",
+     "type": "choix",
+     "options": [
+      {
+       "label": "Abdominale — cœlioscopie (cholécystectomie, appendicectomie, colectomie…)",
+       "points": 0
+      },
+      {
+       "label": "Abdominale — laparotomie",
+       "points": 1
+      },
+      {
+       "label": "Paroi abdominale (hernie inguinale, ombilicale, éventration)",
+       "points": 2
+      },
+      {
+       "label": "Vasculaire (anévrisme aortique, pontage, EVAR, endartériectomie)",
+       "points": 3
+      },
+      {
+       "label": "Orthopédie majeure (PTH, PTG, amputation, fracture du col fémoral)",
+       "points": 4
+      },
+      {
+       "label": "Thoracique ou cardiaque (lobectomie, pleurodèse, RVA, PAC, valve mitrale…)",
+       "points": 5
+      }
+     ],
+     "masquer_points": true
+    },
+    {
+     "id": "urg",
+     "label": "Indication",
+     "type": "choix",
+     "options": [
+      {
+       "label": "Programmée",
+       "points": 0
+      },
+      {
+       "label": "Urgente",
+       "points": 1
+      }
+     ],
+     "masquer_points": true
+    },
+    {
+     "id": "asa",
+     "label": "Classe ASA",
+     "type": "choix",
+     "options": [
+      {
+       "label": "ASA 2",
+       "points": 2
+      },
+      {
+       "label": "ASA 3",
+       "points": 3
+      },
+      {
+       "label": "ASA 4",
+       "points": 4
+      }
+     ],
+     "masquer_points": true,
+     "aide": "Modèle développé uniquement pour les classes ASA 2 à 4."
+    },
+    {
+     "id": "age",
+     "label": "Âge",
+     "type": "nombre",
+     "unite": "ans"
+    },
+    {
+     "id": "ob",
+     "label": "IMC ≥ 30 kg/m²",
+     "type": "choix",
+     "options": [
+      {
+       "label": "Non",
+       "points": 0
+      },
+      {
+       "label": "Oui",
+       "points": 1
+      }
+     ],
+     "masquer_points": true
+    },
+    {
+     "id": "masld",
+     "label": "Étiologie MASLD (stéatopathie métabolique, ex-NAFLD)",
+     "type": "choix",
+     "options": [
+      {
+       "label": "Non",
+       "points": 0
+      },
+      {
+       "label": "Oui",
+       "points": 1
+      }
+     ],
+     "masquer_points": true
+    },
+    {
+     "id": "alb",
+     "label": "Albumine",
+     "type": "nombre",
+     "unites": [
+      {
+       "label": "g/L",
+       "facteur": 0.1
+      },
+      {
+       "label": "g/dL",
+       "facteur": 1
+      }
+     ],
+     "aide": "Biologie datant de moins d'un mois avant la chirurgie."
+    },
+    {
+     "id": "bili",
+     "label": "Bilirubine totale",
+     "type": "nombre",
+     "unites": [
+      {
+       "label": "µmol/L",
+       "facteur": 0.05847953216374269
+      },
+      {
+       "label": "mg/L",
+       "facteur": 0.1
+      },
+      {
+       "label": "mg/dL",
+       "facteur": 1
+      }
+     ]
+    },
+    {
+     "id": "plt",
+     "label": "Plaquettes",
+     "type": "nombre",
+     "unite": "G/L"
+    }
+   ],
+   "resultats": [
+    {
+     "label": "Mortalité à 30 jours",
+     "formule": "100*expit((-5.472096+1.061725*asa+0.927904*urg+[0,1.56071,0.7418021,0.9165415,1.464183,1.893621][cat]-0.0075185*plt+0.0036657*rcs(plt,74,153,269)-0.5181509*alb-1.000672*rcs(alb,2.7,3.7,4.4)+0.1448936*bili-0.7541669*ob+0.8268748*masld))",
+     "unite": "%",
+     "decimales": 1
+    },
+    {
+     "label": "Mortalité à 90 jours",
+     "formule": "100*(1-(1-expit((-5.472096+1.061725*asa+0.927904*urg+[0,1.56071,0.7418021,0.9165415,1.464183,1.893621][cat]-0.0075185*plt+0.0036657*rcs(plt,74,153,269)-0.5181509*alb-1.000672*rcs(alb,2.7,3.7,4.4)+0.1448936*bili-0.7541669*ob+0.8268748*masld)))*(1-expit((-7.381628+0.6891587*asa+0.6246303*urg+0.0365738*age+[0,1.349889,0.2480613,1.054497,1.067452,1.26527][cat]-0.4851036*alb-0.9821122*rcs(alb,2.7,3.7,4.4)+0.82691*masld))))",
+     "unite": "%",
+     "decimales": 1,
+     "interpretation": [
+      {
+       "texte": "< 15 %",
+       "niveau": 0,
+       "lt": 15
+      },
+      {
+       "texte": "≥ 15 % : évaluation pré-opératoire pour transplantation hépatique à envisager (ACG 2025)",
+       "niveau": 3
+      }
+     ]
+    },
+    {
+     "label": "Mortalité à 180 jours",
+     "formule": "100*(1-(1-expit((-5.472096+1.061725*asa+0.927904*urg+[0,1.56071,0.7418021,0.9165415,1.464183,1.893621][cat]-0.0075185*plt+0.0036657*rcs(plt,74,153,269)-0.5181509*alb-1.000672*rcs(alb,2.7,3.7,4.4)+0.1448936*bili-0.7541669*ob+0.8268748*masld)))*(1-expit((-7.381628+0.6891587*asa+0.6246303*urg+0.0365738*age+[0,1.349889,0.2480613,1.054497,1.067452,1.26527][cat]-0.4851036*alb-0.9821122*rcs(alb,2.7,3.7,4.4)+0.82691*masld)))*(1-expit((-6.169259+0.850114*asa+0.0293034*age+[0,0.8838124,0.197697,0.4630691,0.1229086,0.4320639][cat]-0.003719*plt-0.0004196*rcs(plt,74,153,269)-0.4560354*alb-0.4166421*rcs(alb,2.7,3.7,4.4)-0.5176601*ob))))",
+     "unite": "%",
+     "decimales": 1
+    },
+    {
+     "label": "Décompensation à 90 jours",
+     "formule": "100*expit((-2.287235+0.2988972*asa+0.5076108*urg+0.0069088*age+[0,0.6117639,-0.1508734,-0.4641384,-0.3442967,-0.1648213][cat]-0.0054196*plt+0.0021578*rcs(plt,74,153,269)-0.4460345*alb-0.4612017*rcs(alb,2.7,3.7,4.4)+1.361681*bili-1.746094*rcs(bili,0.39,0.75,1.8)-0.1820302*ob+0.2481661*masld))",
+     "unite": "%",
+     "decimales": 1
+    },
+    {
+     "label": "Précision",
+     "formule": "(age<40||age>85||alb<1.5||alb>5||bili<0.2||bili>5||plt<30||plt>450) ? 'réduite (valeurs hors limites de développement)' : NaN",
+     "masquer_si_vide": true
+    }
+   ],
+   "note": "Limites de développement : âge 40–85 ans, albumine 15–50 g/L, bilirubine 3,4–85 µmol/L (0,2–5 mg/dL), plaquettes 30–450 G/L. Décompensation : ascite, encéphalopathie hépatique, syndrome hépato-rénal ou hémorragie variqueuse. Ne pas utiliser comme seul critère de décision chirurgicale. Non applicable à la chirurgie hépatique ni à la transplantation.",
+   "reference": "Mahmud N et al. Hepatology 2021;73:204-18 · Mahmud N et al. Am J Gastroenterol 2025;120:1968-84 (ACG) · coefficients du calculateur officiel vocalpennscore.com"
+  },
+  {
+   "id": "euroscore-2",
+   "nom": "EuroSCORE II",
+   "categorie": "Chirurgie cardiaque",
+   "description": "Mortalité hospitalière prédite après chirurgie cardiaque (modèle logistique, Nashef 2012).",
+   "mots_cles": "EuroSCORE II euroscore 2 chirurgie cardiaque mortalité opératoire risque",
+   "items": [
+    {
+     "id": "age",
+     "label": "Âge",
+     "type": "nombre",
+     "unite": "ans"
+    },
+    {
+     "id": "sx",
+     "label": "Sexe",
+     "type": "choix",
+     "options": [
+      {
+       "label": "Homme",
+       "points": 0
+      },
+      {
+       "label": "Femme",
+       "points": 0.2196434
+      }
+     ],
+     "masquer_points": true
+    },
+    {
+     "id": "ren",
+     "label": "Fonction rénale (clairance de Cockcroft-Gault)",
+     "type": "choix",
+     "options": [
+      {
+       "label": "Normale (> 85 mL/min)",
+       "points": 0
+      },
+      {
+       "label": "Modérée (50–85 mL/min)",
+       "points": 0.303553
+      },
+      {
+       "label": "Sévère (< 50 mL/min)",
+       "points": 0.8592256
+      },
+      {
+       "label": "Dialyse (quelle que soit la clairance)",
+       "points": 0.6421508
+      }
+     ],
+     "masquer_points": true,
+     "aide": "Clairance calculable ci-dessous à partir du poids et de la créatinine."
+    },
+    {
+     "id": "pds",
+     "label": "Poids",
+     "type": "nombre",
+     "ligne": "cg",
+     "facultatif": true,
+     "titre_ligne": "Aide : clairance de Cockcroft-Gault",
+     "unite": "kg"
+    },
+    {
+     "id": "cr",
+     "label": "Créatinine",
+     "type": "nombre",
+     "ligne": "cg",
+     "facultatif": true,
+     "unite": "µmol/L"
+    },
+    {
+     "id": "fp",
+     "label": "Facteurs liés au patient",
+     "type": "cases",
+     "options": [
+      {
+       "label": "Artériopathie extracardiaque (claudication, sténose carotidienne > 50 %, amputation pour artériopathie, chirurgie passée ou prévue sur aorte abdominale, carotides ou membres)",
+       "points": 0.5360268
+      },
+      {
+       "label": "Mobilité réduite (atteinte musculo-squelettique ou neurologique sévère)",
+       "points": 0.2407181
+      },
+      {
+       "label": "Chirurgie cardiaque antérieure (avec ouverture du péricarde)",
+       "points": 1.118599
+      },
+      {
+       "label": "Pathologie pulmonaire chronique (bronchodilatateurs ou corticoïdes au long cours)",
+       "points": 0.1886564
+      },
+      {
+       "label": "Endocardite active (antibiothérapie en cours au moment de la chirurgie)",
+       "points": 0.6194522
+      },
+      {
+       "label": "État préopératoire critique (TV/FV ou mort subite récupérée, massage cardiaque, ventilation avant l'arrivée au bloc, inotropes ou CPIA, IRA anurique ou oligurique < 10 mL/h)",
+       "points": 1.086517
+      },
+      {
+       "label": "Diabète insulinotraité",
+       "points": 0.3542749
+      }
+     ],
+     "masquer_points": true
+    },
+    {
+     "id": "nyha",
+     "label": "Classe NYHA",
+     "type": "choix",
+     "options": [
+      {
+       "label": "I",
+       "points": 0
+      },
+      {
+       "label": "II",
+       "points": 0.1070545
+      },
+      {
+       "label": "III",
+       "points": 0.2958358
+      },
+      {
+       "label": "IV",
+       "points": 0.5597929
+      }
+     ],
+     "masquer_points": true
+    },
+    {
+     "id": "fc",
+     "label": "Facteurs cardiaques",
+     "type": "cases",
+     "options": [
+      {
+       "label": "Angor CCS 4 (angor de repos)",
+       "points": 0.2226147
+      },
+      {
+       "label": "Infarctus récent (≤ 90 jours)",
+       "points": 0.1528943
+      }
+     ],
+     "masquer_points": true
+    },
+    {
+     "id": "lv",
+     "label": "FEVG",
+     "type": "choix",
+     "options": [
+      {
+       "label": "Bonne (> 50 %)",
+       "points": 0
+      },
+      {
+       "label": "Modérée (31–50 %)",
+       "points": 0.3150652
+      },
+      {
+       "label": "Altérée (21–30 %)",
+       "points": 0.8084096
+      },
+      {
+       "label": "Très altérée (≤ 20 %)",
+       "points": 0.9346919
+      }
+     ],
+     "masquer_points": true
+    },
+    {
+     "id": "pa",
+     "label": "Hypertension pulmonaire (PAP systolique)",
+     "type": "choix",
+     "options": [
+      {
+       "label": "Non (< 31 mmHg)",
+       "points": 0
+      },
+      {
+       "label": "Modérée (31–55 mmHg)",
+       "points": 0.1788899
+      },
+      {
+       "label": "Sévère (> 55 mmHg)",
+       "points": 0.3491475
+      }
+     ],
+     "masquer_points": true,
+     "defaut": 0
+    },
+    {
+     "id": "urg",
+     "label": "Urgence",
+     "type": "choix",
+     "options": [
+      {
+       "label": "Programmée",
+       "points": 0
+      },
+      {
+       "label": "Urgente (hospitalisé, ne peut sortir avant l'intervention)",
+       "points": 0.3174673
+      },
+      {
+       "label": "Urgence (avant le début du jour ouvrable suivant)",
+       "points": 0.7039121
+      },
+      {
+       "label": "Sauvetage (massage cardiaque en cours ou avant l'induction)",
+       "points": 1.362947
+      }
+     ],
+     "masquer_points": true,
+     "defaut": 0
+    },
+    {
+     "id": "wt",
+     "label": "Poids de l'intervention",
+     "type": "choix",
+     "options": [
+      {
+       "label": "PAC isolé",
+       "points": 0
+      },
+      {
+       "label": "Geste majeur unique autre qu'un PAC",
+       "points": 0.0062118
+      },
+      {
+       "label": "2 gestes majeurs",
+       "points": 0.5521478
+      },
+      {
+       "label": "3 gestes majeurs ou plus",
+       "points": 0.9724533
+      }
+     ],
+     "masquer_points": true
+    },
+    {
+     "id": "ao",
+     "label": "Chirurgie de l'aorte thoracique",
+     "type": "choix",
+     "options": [
+      {
+       "label": "Non",
+       "points": 0
+      },
+      {
+       "label": "Oui",
+       "points": 0.6527205
+      }
+     ],
+     "masquer_points": true,
+     "defaut": 0
+    }
+   ],
+   "resultats": [
+    {
+     "label": "Mortalité prédite",
+     "formule": "100*expit(-5.324537+0.0285181*(1+Math.max(age,60)-60)+sx+ren+fp+nyha+fc+lv+pa+urg+wt+ao)",
+     "unite": "%",
+     "decimales": 2
+    },
+    {
+     "label": "Clairance de Cockcroft-Gault",
+     "formule": "ok(pds)&&ok(cr) ? (140-age)*pds*(sx>0?0.85:1)/(72*cr/88.4) : NaN",
+     "unite": "mL/min",
+     "decimales": 0,
+     "masquer_si_vide": true
+    }
+   ],
+   "note": "Mortalité hospitalière (ou à 30 jours selon la définition du modèle). Gestes majeurs : PAC, chirurgie valvulaire (remplacement ou réparation), chirurgie de l'aorte, réparation d'un défaut structurel, procédure de maze, résection de tumeur cardiaque.",
+   "reference": "Nashef SAM et al. Eur J Cardiothorac Surg 2012;41:734-45 · coefficients du calculateur officiel euroscore.org"
+  },
+  {
+   "id": "resp",
+   "nom": "Score RESP (ECMO VV)",
+   "categorie": "Ventilation",
+   "description": "Respiratory ECMO Survival Prediction : survie hospitalière prédite après ECMO pour insuffisance respiratoire aiguë sévère (adulte). Variables pré-ECMO.",
+   "mots_cles": "RESP respiratory ECMO survival prediction ECMO veino-veineuse VV SDRA ARDS survie",
+   "items": [
+    {
+     "id": "age",
+     "label": "Âge",
+     "type": "choix",
+     "options": [
+      {
+       "label": "18–49 ans",
+       "points": 0
+      },
+      {
+       "label": "50–59 ans",
+       "points": -2
+      },
+      {
+       "label": "≥ 60 ans",
+       "points": -3
+      }
+     ]
+    },
+    {
+     "id": "imm",
+     "label": "Immunodépression",
+     "type": "choix",
+     "options": [
+      {
+       "label": "Non",
+       "points": 0
+      },
+      {
+       "label": "Oui",
+       "points": -2
+      }
+     ],
+     "defaut": 0,
+     "aide": "Hémopathie maligne, tumeur solide, transplantation d'organe solide, VIH, cirrhose."
+    },
+    {
+     "id": "vm",
+     "label": "Durée de ventilation mécanique avant l'ECMO",
+     "type": "choix",
+     "options": [
+      {
+       "label": "< 48 heures",
+       "points": 3
+      },
+      {
+       "label": "48 heures à 7 jours",
+       "points": 1
+      },
+      {
+       "label": "> 7 jours",
+       "points": 0
+      }
+     ]
+    },
+    {
+     "id": "dg",
+     "label": "Diagnostic respiratoire aigu (un seul)",
+     "type": "choix",
+     "options": [
+      {
+       "label": "Pneumonie virale",
+       "points": 3
+      },
+      {
+       "label": "Pneumonie bactérienne",
+       "points": 3
+      },
+      {
+       "label": "Asthme",
+       "points": 11
+      },
+      {
+       "label": "Traumatisme et brûlure",
+       "points": 3
+      },
+      {
+       "label": "Pneumopathie d'inhalation",
+       "points": 5
+      },
+      {
+       "label": "Autre diagnostic respiratoire aigu",
+       "points": 1
+      },
+      {
+       "label": "Diagnostic non respiratoire ou respiratoire chronique",
+       "points": 0
+      }
+     ]
+    },
+    {
+     "id": "f",
+     "label": "Facteurs avant l'ECMO",
+     "type": "cases",
+     "options": [
+      {
+       "label": "Atteinte du système nerveux central (neurotraumatisme, AVC, encéphalopathie, embolie cérébrale, épilepsie)",
+       "points": -7
+      },
+      {
+       "label": "Infection aiguë associée non pulmonaire (bactérienne, virale, parasitaire ou fongique)",
+       "points": -3
+      },
+      {
+       "label": "Curares avant l'ECMO",
+       "points": 1
+      },
+      {
+       "label": "Monoxyde d'azote (NO) avant l'ECMO",
+       "points": -1
+      },
+      {
+       "label": "Perfusion de bicarbonate avant l'ECMO",
+       "points": -2
+      },
+      {
+       "label": "Arrêt cardiaque avant l'ECMO",
+       "points": -2
+      },
+      {
+       "label": "PaCO₂ ≥ 75 mmHg (≥ 10 kPa)",
+       "points": -1
+      },
+      {
+       "label": "Pression inspiratoire de pic ≥ 42 cmH₂O",
+       "points": -1
+      }
+     ]
+    }
+   ],
+   "unite": "points",
+   "signe": true,
+   "interpretation": [
+    {
+     "texte": "Classe I (≥ 6) — survie hospitalière prédite 92 %",
+     "niveau": 1,
+     "min": 6
+    },
+    {
+     "texte": "Classe II (3 à 5) — survie 76 %",
+     "niveau": 1,
+     "min": 3
+    },
+    {
+     "texte": "Classe III (−1 à 2) — survie 57 %",
+     "niveau": 2,
+     "min": -1
+    },
+    {
+     "texte": "Classe IV (−5 à −2) — survie 33 %",
+     "niveau": 3,
+     "min": -5
+    },
+    {
+     "texte": "Classe V (≤ −6) — survie 18 %",
+     "niveau": 3
+    }
+   ],
+   "note": "Score de −22 à +15. Développé sur 2 355 patients du registre ELSO (2000–2012) ; non validé pour l'ECMO veino-artérielle.",
+   "reference": "Schmidt M et al. Am J Respir Crit Care Med 2014;189:1374-82 · Klinzing S et al. Crit Care 2015;19:142"
+  }
+ ]
+}
