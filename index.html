@@ -66,6 +66,7 @@
   .item .m{font-size:.78rem;color:var(--muted);margin-top:4px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
   .tag{border:1px solid var(--line);border-radius:999px;padding:1px 8px;font-size:.72rem}
   .tag.com{border-color:var(--accent2);color:var(--accent2)}
+  .tag.th{border-style:dashed}
   .snip{font-size:.85rem;color:var(--muted);margin-top:6px;line-height:1.4}
   mark{background:var(--hl);color:inherit;border-radius:3px;padding:0 1px}
   .empty{background:var(--card);border:1px dashed var(--line);border-radius:12px;padding:18px;color:var(--muted);text-align:center;font-size:.95rem}
@@ -219,11 +220,12 @@ const APPS = {
   debit:   { titre: "Débit",             url: "../doses-se/" }
 };
 const SERVICES = [
-  { id: "rea-chir", nom: "Réanimation chirurgicale" },
-  { id: "rea-ntb",  nom: "Réanimation neurotraumatologique et brûlés" },
-  { id: "rea-card", nom: "Réanimation cardiaque" },
-  { id: "sic",      nom: "Soins intensifs chirurgicaux" }
+  { id: "rea-chir", nom: "Réanimation chirurgicale", court: "Réa chir" },
+  { id: "urtc",     nom: "URTC (réanimation traumato-chirurgicale)", court: "URTC" },
+  { id: "usic",     nom: "USI chirurgicale", court: "USI chir" },
+  { id: "rea-card", nom: "Réanimation cardiaque", court: "Réa cardiaque" }
 ];
+const PROTO_SVC = "sctProtoService";     // filtre de service mémorisé dans la section Protocoles
 // Formulaire de non-admission en réanimation chirurgicale (Grist, ouvert hors de l'application)
 // Annuaire DECT : les catégories (unités) viennent des données, dans l'ordre du fichier source
 let DECT_CATS = [], DCAT = {};
@@ -917,73 +919,86 @@ function renderApp(which){
 }
 
 let searchTimer = null;
-async function renderProtocoles(svc){
+// Protocoles : accueil par thème, filtre par service (mémorisé), recherche dans le titre et le texte
+const themesOf = p => p.themes && p.themes.length ? p.themes : ["Autres"];
+function protoFiltre(){ let v = ""; try { v = localStorage.getItem(PROTO_SVC) || ""; } catch {} return SVC[v] ? v : ""; }
+async function renderProtocoles(arg){
   showFrame(null);
   const d = await loadData();
-  const titre = svc ? (svc === "tous" ? "Tous les protocoles" : SVC[svc]?.nom || "Protocoles") : "Protocoles";
-  setHeader(titre, {back: true, home: !!svc});
-  const prev = sessionStorage.getItem("q:" + (svc || "")) || "";
-  let html = `<main>
+  if (arg && SVC[arg]) { try { localStorage.setItem(PROTO_SVC, arg); } catch {} location.replace("#protocoles"); return; }   // anciens liens par service
+  const themes = [...new Set(d.protocoles.flatMap(themesOf))].sort((a, b) => a.localeCompare(b, "fr"));
+  const theme = arg === "tous" ? "tous" : arg ? themes.find(t => slugify(t) === arg) || null : null;
+  if (arg && !theme) { location.replace("#protocoles"); return; }
+  const titre = theme === "tous" ? "Tous les protocoles" : theme || "Protocoles";
+  setHeader(titre, {back: true, home: !!theme});
+  const key = "q:" + (arg || "");
+  const prev = sessionStorage.getItem(key) || "";
+  $("view").innerHTML = `<main>
     <div class="search"><span class="lens">⌕</span>
-      <input id="q" type="search" enterkeyhint="search" autocomplete="off" placeholder="${svc && svc !== "tous" ? "Rechercher dans ce service" : "Rechercher un protocole ou un mot"}" value="${esc(prev)}">
+      <input id="q" type="search" enterkeyhint="search" autocomplete="off" placeholder="${theme && theme !== "tous" ? "Rechercher dans ce thème" : "Rechercher un protocole ou un mot"}" value="${esc(prev)}">
       <button class="clr hidden" id="clr" aria-label="Effacer">×</button></div>
-    <div id="res"></div>`;
-  if (!svc) {
-    const count = s => d.protocoles.filter(p => inService(p, s)).length;
-    html += `<div id="browse"><div class="svc">
-      <button class="all" data-svc="tous">Tous les protocoles<span class="n">${d.protocoles.length} protocole${d.protocoles.length > 1 ? "s" : ""}</span></button>
-      ${SERVICES.map(s => `<button data-svc="${s.id}">${esc(s.nom)}<span class="n">${count(s.id)} protocole${count(s.id) > 1 ? "s" : ""}</span></button>`).join("")}
-    </div>
-    <div class="offline" id="off"><span id="offTxt">Hors ligne : vérification…</span><button class="btn" id="offBtn" disabled>Tout télécharger</button></div>
-    ${d.mise_a_jour ? `<p class="foot">Protocoles mis à jour le ${fmtDate(d.mise_a_jour)}</p>` : ""}</div>`;
-  } else {
-    html += `<div id="browse"></div>`;
-  }
-  html += `</main>`;
-  $("view").innerHTML = html;
-
-  if (!svc) {
-    $("view").querySelectorAll("[data-svc]").forEach(b => b.onclick = () => location.hash = "protocoles/" + b.dataset.svc);
-    refreshOffline();
-    $("offBtn").onclick = downloadAll;
-  } else {
-    renderList($("browse"), d.protocoles.filter(p => inService(p, svc)), svc);
-  }
+    <div class="chips" id="svcf"></div>
+    <div id="res"></div><div id="browse"></div>
+    ${theme ? "" : `<div class="offline" id="off"><span id="offTxt">Hors ligne : vérification…</span><button class="btn" id="offBtn" disabled>Tout télécharger</button></div>
+    ${d.mise_a_jour ? `<p class="foot">Protocoles mis à jour le ${fmtDate(d.mise_a_jour)}</p>` : ""}`}
+  </main>`;
+  const portee = () => {
+    const f = protoFiltre();
+    return d.protocoles.filter(p => (!f || inService(p, f)) && (!theme || theme === "tous" || themesOf(p).includes(theme)));
+  };
+  const dessiner = () => {
+    const f = protoFiltre(), liste = portee();
+    const nb = s => d.protocoles.filter(p => (!s || inService(p, s)) && (!theme || theme === "tous" || themesOf(p).includes(theme))).length;
+    $("svcf").innerHTML = `<button class="chip${f ? "" : " on"}" data-s="">Tous services (${nb("")})</button>` +
+      SERVICES.map(s => `<button class="chip${f === s.id ? " on" : ""}" data-s="${s.id}">${esc(s.court)} (${nb(s.id)})</button>`).join("");
+    $("svcf").querySelectorAll(".chip").forEach(c => c.onclick = () => { try { localStorage.setItem(PROTO_SVC, c.dataset.s); } catch {} dessiner(); run(); });
+    if (theme) { renderList($("browse"), liste, theme); return; }
+    const n = t => liste.filter(p => themesOf(p).includes(t)).length;
+    $("browse").innerHTML = `<div class="svc">
+      <button class="all" data-t="tous">Tous les protocoles<span class="n">${liste.length} protocole${liste.length > 1 ? "s" : ""}${f ? " · " + esc(SVC[f].court) : ""}</span></button>
+      ${themes.filter(t => n(t)).map(t => `<button data-t="${slugify(t)}">${esc(t)}<span class="n">${n(t)} protocole${n(t) > 1 ? "s" : ""}</span></button>`).join("")}
+    </div>${themes.some(t => !n(t)) ? `<p class="foot">${f ? "Thèmes sans protocole pour ce service masqués." : ""}</p>` : ""}`;
+    $("browse").querySelectorAll("[data-t]").forEach(b => b.onclick = () => location.hash = "protocoles/" + b.dataset.t);
+  };
   const q = $("q");
   const run = async () => {
     const v = q.value;
-    sessionStorage.setItem("q:" + (svc || ""), v);
+    sessionStorage.setItem(key, v);
     $("clr").classList.toggle("hidden", !v);
     if (!tokens(v).length) { $("res").innerHTML = ""; $("browse").classList.remove("hidden"); return; }
     await loadTexte();
-    const scope = d.protocoles.filter(p => !svc || inService(p, svc));
-    const r = search(scope, v);
+    const r = search(portee(), v);
     $("browse").classList.add("hidden");
     $("res").innerHTML = !r.out.length
-      ? `<div class="empty">Aucun protocole ne contient « ${esc(v.trim())} »${svc && svc !== "tous" ? " dans ce service" : ""}.</div>`
-      : `<h2>${r.out.length} résultat${r.out.length > 1 ? "s" : ""}</h2><div class="list">${r.out.map(x => itemHtml(x.p, svc, {
+      ? `<div class="empty">Aucun protocole ne contient « ${esc(v.trim())} »${theme && theme !== "tous" ? " dans ce thème" : ""}${protoFiltre() ? " pour " + esc(SVC[protoFiltre()].court) : ""}.</div>`
+      : `<h2>${r.out.length} résultat${r.out.length > 1 ? "s" : ""}</h2><div class="list">${r.out.map(x => itemHtml(x.p, "tous", {
           titreHtml: highlight(x.p.titre, r.toks), extra: snippet(x, r.toks),
           href: `#pdf/${encodeURIComponent(x.p.id)}/${x.pages[0] || 1}?q=${encodeURIComponent(v.trim())}`
         })).join("")}</div>`;
   };
+  dessiner();
+  if (!theme) { refreshOffline(); $("offBtn").onclick = downloadAll; }
   q.oninput = () => { clearTimeout(searchTimer); searchTimer = setTimeout(run, 180); };
   $("clr").onclick = () => { q.value = ""; run(); q.focus(); };
   if (prev) run();
 }
 
-function itemHtml(p, svc, {titreHtml, extra = "", href} = {}){
+function itemHtml(p, ctx, {titreHtml, extra = "", href} = {}){
   const tags = [];
   if (p.commun) tags.push(`<span class="tag com">Commun à tous les services</span>`);
-  else if (!svc || svc === "tous") for (const s of p.services) if (SVC[s]) tags.push(`<span class="tag">${esc(SVC[s].nom)}</span>`);
+  else for (const s of p.services) if (SVC[s]) tags.push(`<span class="tag">${esc(SVC[s].court)}</span>`);
+  if (ctx === "tous") for (const t of themesOf(p)) tags.push(`<span class="tag th">${esc(t)}</span>`);
   if (p.date) tags.push(`<span>Version ${esc(fmtDate(p.date))}</span>`);
   return `<a class="item" href="${href || "#pdf/" + encodeURIComponent(p.id)}"><div class="t">${titreHtml || esc(p.titre)}</div>
     ${tags.length ? `<div class="m">${tags.join("")}</div>` : ""}${extra}</a>`;
 }
-function renderList(el, list, svc){
+function renderList(el, list, ctx){
   el.innerHTML = list.length
-    ? `<div class="list">${list.map(p => itemHtml(p, svc)).join("")}</div>`
-    : `<div class="empty">Aucun protocole pour l'instant.</div>`;
+    ? `<div class="list">${list.map(p => itemHtml(p, ctx)).join("")}</div>`
+    : `<div class="empty">Aucun protocole${protoFiltre() ? " pour " + esc(SVC[protoFiltre()].court) : ""} dans ce thème.</div>`;
 }
+// Fichiers chiffrés d'un protocole (les gros PDF sont découpés en plusieurs parties)
+const partsOf = p => (p.parties || [p.fichier]).map(f => new URL("protocoles/" + f, location.href).href);
 
 // ---------------------------------------------------------------------------
 // Hors ligne : téléchargement des PDF dans le cache
@@ -994,7 +1009,7 @@ async function refreshOffline(){
   if (!("caches" in window)) { t.textContent = "Hors ligne non disponible sur ce navigateur"; return; }
   const d = await loadData(), c = await caches.open(PDF_CACHE);
   let n = 0;
-  for (const p of d.protocoles) if (await c.match(new URL("protocoles/" + p.fichier, location.href).href)) n++;
+  for (const p of d.protocoles) { let ok = true; for (const u of partsOf(p)) if (!await c.match(u)) { ok = false; break; } if (ok) n++; }
   const tot = d.protocoles.length;
   t.textContent = tot ? `Disponibles hors ligne : ${n}/${tot}` : "Aucun protocole à télécharger";
   b.disabled = !tot || n === tot;
@@ -1003,7 +1018,7 @@ async function refreshOffline(){
 async function downloadAll(){
   const d = await loadData(), c = await caches.open(PDF_CACHE), b = $("offBtn");
   b.disabled = true;
-  const urls = new Set(d.protocoles.map(p => new URL("protocoles/" + p.fichier, location.href).href));
+  const urls = new Set(d.protocoles.flatMap(partsOf));
   let i = 0, err = 0;
   for (const u of urls) {
     b.textContent = `${++i}/${urls.size}…`;
@@ -1031,7 +1046,6 @@ async function renderPdf(id, page, q){
   const d = await loadData();
   const p = d.protocoles.find(x => x.id === id);
   if (!p) { setHeader("Protocole", {back: true, home: true}); $("view").innerHTML = `<main><div class="empty">Protocole introuvable.</div></main>`; return; }
-  const url = "protocoles/" + p.fichier;
   setHeader(p.titre, {back: true, home: true});
   $("view").innerHTML = `<div id="viewer">
     <div class="vbar">
@@ -1047,19 +1061,22 @@ async function renderPdf(id, page, q){
   try {
     const lib = await getPdfjs();
     // le PDF chiffré est conservé tel quel dans le cache (hors ligne) puis déchiffré en mémoire
-    let enc;
     const c = "caches" in window ? await caches.open(PDF_CACHE) : null;
-    const abs = new URL(url, location.href).href;
-    try {
-      const r = await fetch(abs, {cache: "no-cache"});
-      if (!r.ok) throw 0;
-      if (c) c.put(abs, r.clone());
-      enc = await r.arrayBuffer();
-    } catch {
-      const r = c && await c.match(abs);
-      if (!r) throw new Error("offline");
-      enc = await r.arrayBuffer();
+    const bufs = [];
+    for (const abs of partsOf(p)) {
+      try {
+        const r = await fetch(abs, {cache: "no-cache"});
+        if (!r.ok) throw 0;
+        if (c) c.put(abs, r.clone());
+        bufs.push(new Uint8Array(await r.arrayBuffer()));
+      } catch {
+        const r = c && await c.match(abs);
+        if (!r) throw new Error("offline");
+        bufs.push(new Uint8Array(await r.arrayBuffer()));
+      }
     }
+    let enc = bufs[0];
+    if (bufs.length > 1) { enc = new Uint8Array(bufs.reduce((a, b) => a + b.length, 0)); let o = 0; for (const b of bufs) { enc.set(b, o); o += b.length; } }
     const buf = await decryptBin(enc);
     const dl = $("dl");
     if (dl) { if (dl.dataset.u) URL.revokeObjectURL(dl.dataset.u); dl.dataset.u = dl.href = URL.createObjectURL(new Blob([buf], {type: "application/pdf"})); dl.classList.remove("hidden"); }
