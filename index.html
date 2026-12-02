@@ -280,7 +280,17 @@ async function loadData(){
     e.hue = e.unite ? HUES[DCAT[id].unites.indexOf(e.unite) % HUES.length] : null;
     e._n = norm([e.nom, e.fonction, e.categorie, e.unite, e.numero].join(" "));
   }
-  DATA.annuaire.sort((a, b) => sansTitre(a.nom).localeCompare(sansTitre(b.nom), "fr", {sensitivity: "base"}));
+  // rubriques sans praticiens nommés (gardes, référents) : ordre du fichier source, et en tête des résultats
+  const ORDRE = {};
+  for (const c of DECT_CATS) ORDRE[c.id] = DATA.annuaire.filter(e => e.cat === c.id).every(e => !/^(dre?|pre?)\.?\s/i.test(e.nom));
+  DATA.annuaire.forEach((e, i) => e._i = i);
+  DATA.annuaire.sort((a, b) => {
+    const ka = ORDRE[a.cat], kb = ORDRE[b.cat];
+    if (ka && kb) return a._i - b._i;
+    if (ka) return -1;
+    if (kb) return 1;
+    return sansTitre(a.nom).localeCompare(sansTitre(b.nom), "fr", {sensitivity: "base"});
+  });
   for (const p of DATA.protocoles) {
     p.services = p.services || [];
     p.commun = !!p.commun;
@@ -580,7 +590,7 @@ async function renderAnnuaire(cat){
     // recherche : un praticien présent dans plusieurs unités n'apparaît qu'une fois, avec ses unités
     const merged = l => { const m = new Map(); for (const e of l) { const k = e.nom + "|" + e.numero; if (!m.has(k)) m.set(k, {e, u: []}); const t = lieu(e); if (!m.get(k).u.includes(t)) m.get(k).u.push(t); } return [...m.values()].map(x => item(x.e, x.u.join(" · "))).join(""); };
     if (!d.annuaire.length) { $("res").innerHTML = `<div class="empty">L'annuaire n'est pas encore rempli.</div>`; return; }
-    if (!list.length) { $("res").innerHTML = `<div class="empty">Aucun praticien ne correspond à « ${esc(v.trim())} ».</div>`; return; }
+    if (!list.length) { $("res").innerHTML = `<div class="empty">Aucun résultat pour « ${esc(v.trim())} ».</div>`; return; }
     if (toks.length || digits) { $("res").innerHTML = `<div class="list">${merged(list)}</div>`; return; }
     $("res").innerHTML = cat ? rubrique(DCAT[cat], list)
       : DECT_CATS.map(c => { const l = list.filter(e => e.cat === c.id); return l.length ? `<div class="grp rub">${esc(c.nom)}</div>` + rubrique(c, l) : ""; }).join("");
