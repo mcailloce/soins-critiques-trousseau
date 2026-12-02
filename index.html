@@ -85,6 +85,7 @@
   .dect .who{flex:1;min-width:0}
   .dect .nm{font-weight:600}
   .dect .sub{font-size:.78rem;color:var(--muted);margin-top:2px}
+  .dect .sub a.tel{color:var(--accent2);font-weight:600;text-decoration:none;white-space:nowrap}
   .dect .num{font-size:1.45rem;font-weight:700;letter-spacing:1px;font-variant-numeric:tabular-nums;color:var(--accent2);flex-shrink:0}
   .grp{font-size:.78rem;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);margin:16px 0 6px}
   .grp.rub{font-size:.85rem;color:var(--ink);font-weight:700;margin-top:22px}
@@ -278,7 +279,7 @@ async function loadData(){
     e.unite = e.unite || "";
     if (e.unite && !DCAT[id].unites.includes(e.unite)) DCAT[id].unites.push(e.unite);
     e.hue = e.unite ? HUES[DCAT[id].unites.indexOf(e.unite) % HUES.length] : null;
-    e._n = norm([e.nom, e.fonction, e.categorie, e.unite, e.numero].join(" "));
+    e._n = norm([e.nom, e.fonction, e.categorie, e.unite, e.numero, (e.fonction || "").replace(/\D/g, "")].join(" "));
   }
   // rubriques sans praticiens nommés (gardes, référents) : ordre du fichier source, et en tête des résultats
   const ORDRE = {};
@@ -545,6 +546,8 @@ function renderHome(){
 // ---------------------------------------------------------------------------
 // Annuaire DECT
 // ---------------------------------------------------------------------------
+// numéro à 10 chiffres (portable, ligne directe) dans la fonction : lien d'appel
+const telLien = t => esc(t).replace(/\b0\d(?:[ .]?\d{2}){4}\b/g, m => `<a class="tel" href="tel:${m.replace(/\D/g, "")}">${m}</a>`);
 async function renderAnnuaire(cat){
   showFrame(null);
   const d = await loadData();
@@ -577,7 +580,7 @@ async function renderAnnuaire(cat){
     if (toks.length || digits) list = list.filter(e => toks.every(t => e._n.includes(t)) || (digits.length >= 2 && e.numero.startsWith(digits)));
     const lieu = e => e.unite ? e.categorie + " — " + e.unite : e.categorie;
     const item = (e, units, tint) => `<div class="dect${tint && e.hue != null ? " t" : ""}"${tint && e.hue != null ? ` style="--h:${e.hue}"` : ""}><div class="who"><div class="nm">${toks.length ? highlight(e.nom, toks) : esc(e.nom)}</div>
-        ${units ? `<div class="sub">${esc(units)}${e.fonction ? " · " + esc(e.fonction) : ""}</div>` : e.fonction ? `<div class="sub">${esc(e.fonction)}</div>` : ""}</div>
+        ${units ? `<div class="sub">${esc(units)}${e.fonction ? " · " + telLien(e.fonction) : ""}</div>` : e.fonction ? `<div class="sub">${telLien(e.fonction)}</div>` : ""}</div>
         <div class="num">${esc(e.numero)}</div></div>`;
     // une rubrique : sous-groupes par unité, chacun avec sa teinte
     const rubrique = (c, l) => {
