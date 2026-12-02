@@ -1,7 +1,7 @@
 // Service worker de Soins critiques Trousseau.
 // VERSION est mise à jour automatiquement par outils/maj_protocoles.py.
 // Les protocoles sont chiffrés : le cache ne contient que des fichiers illisibles sans le mot de passe.
-const VERSION = "sct-shell-2026-12-02-1256";
+const VERSION = "sct-shell-2026-12-02-1259";
 const PDF_CACHE = "sct-pdf";
 const FILES = [
   "./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png",
