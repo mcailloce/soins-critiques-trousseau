@@ -42,6 +42,12 @@
   .tile small{display:block;font-weight:400;font-size:.85rem;color:var(--muted);margin-top:3px}
   .c1{background:#1f6fa8}.c2{background:#0b7a4b}.c3{background:#b4472c}.c4{background:#6b4fa0}.c5{background:#0e7c86}.c6{background:#a06a00}
   .tile .ext{margin-left:auto;color:var(--muted);font-size:1.1rem;font-weight:400}
+  .tile.off{opacity:.55;filter:grayscale(1)}
+  .tile.off:active{background:var(--card)}
+  .tile .badge{margin-left:auto;font-size:.72rem;font-weight:600;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:3px 9px;white-space:nowrap}
+  .toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#263238;color:#fff;
+    padding:12px 18px;border-radius:12px;font-size:.95rem;max-width:90vw;text-align:center;z-index:50;box-shadow:0 4px 16px rgba(0,0,0,.25);opacity:0;transition:opacity .2s;pointer-events:none}
+  .toast.show{opacity:1}
   .foot{font-size:.75rem;color:var(--muted);text-align:center;margin-top:22px;line-height:1.5}
 
   /* Protocoles */
@@ -220,6 +226,18 @@ const APPS = {
   antibio: { titre: "Antibiotiques réa", url: "../antibio-rea/" },
   debit:   { titre: "Débit",             url: "../doses-se/" }
 };
+// Application antibiotiques : verrouillée (grisée) pour tous les services en attente de validation.
+// Passer à false pour l'ouvrir à tous. Le compte admin y garde accès.
+const ABX_VERROU = true;
+const ABX_MSG = "En attente de validation, ouverture prochaine";
+function abxBloque(){ return ABX_VERROU && CTX?.service !== "admin"; }
+let toastT;
+function toast(msg){
+  let t = document.getElementById("toast");
+  if (!t) { t = document.createElement("div"); t.id = "toast"; t.className = "toast"; t.setAttribute("role", "status"); document.body.appendChild(t); }
+  t.textContent = msg; t.classList.add("show");
+  clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("show"), 3200);
+}
 const SERVICES = [
   { id: "rea-chir", nom: "Réanimation chirurgicale", court: "Réa chir" },
   { id: "urtc",     nom: "URTC (réanimation traumato-chirurgicale)", court: "URTC" },
@@ -526,7 +544,9 @@ function renderHome(){
   $("view").innerHTML = `<main>
     <div class="home">
       <a class="tile" href="#protocoles"><span class="ic c1">${ICONS.doc}</span><span>Protocoles<small>Protocoles des services, recherche dans les textes</small></span></a>
-      <a class="tile" href="#antibio"><span class="ic c2">${ICONS.pill}</span><span>Antibiotiques réa<small>Posologies et adaptation à la fonction rénale</small></span></a>
+      ${abxBloque()
+        ? `<button type="button" class="tile off" id="abxOff" aria-disabled="true"><span class="ic c2">${ICONS.pill}</span><span>Antibiotiques réa<small>Bientôt disponible</small></span><span class="badge">Bientôt</span></button>`
+        : `<a class="tile" href="#antibio"><span class="ic c2">${ICONS.pill}</span><span>Antibiotiques réa<small>Posologies et adaptation à la fonction rénale${ABX_VERROU ? " · grisée pour les services" : ""}</small></span></a>`}
       <a class="tile" href="#debit"><span class="ic c3">${ICONS.pump}</span><span>Débit<small>Conversion débit de seringue ⇄ dose</small></span></a>
       <a class="tile" href="#annuaire"><span class="ic c5">${ICONS.phone}</span><span>Annuaire DECT<small>Numéros courts des praticiens</small></span></a>
       <a class="tile" href="#scores"><span class="ic c6">${ICONS.calc}</span><span>Calculateurs de scores<small>Scores de gravité et d'évaluation</small></span></a>
@@ -541,6 +561,7 @@ function renderHome(){
     <button class="linkbtn" id="lockBtn">Changer de service / verrouiller (libère la place de cet appareil)</button>
   </main>`;
   $("lockBtn").onclick = lockApp;
+  const off = $("abxOff"); if (off) off.onclick = () => toast(ABX_MSG);
 }
 
 // ---------------------------------------------------------------------------
@@ -1226,6 +1247,7 @@ async function route(){
   const path = i >= 0 ? h.slice(0, i) : h, qs = i >= 0 ? h.slice(i + 1) : "";
   const parts = path.split("/").filter(Boolean).map(s => { try { return decodeURIComponent(s); } catch { return s; } });
   if (!parts.length) return renderHome();
+  if (parts[0] === "antibio" && abxBloque()) { toast(ABX_MSG); history.replaceState(null, "", location.pathname + location.search); return renderHome(); }
   if (parts[0] === "antibio" || parts[0] === "debit") return renderApp(parts[0]);
   if (parts[0] === "protocoles") return renderProtocoles(parts[1]);
   if (parts[0] === "annuaire") return renderAnnuaire(parts[1]);
