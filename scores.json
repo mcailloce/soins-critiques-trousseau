@@ -2747,6 +2747,233 @@
    ],
    "note": "Score de −22 à +15. Développé sur 2 355 patients du registre ELSO (2000–2012) ; non validé pour l'ECMO veino-artérielle.",
    "reference": "Schmidt M et al. Am J Respir Crit Care Med 2014;189:1374-82 · Klinzing S et al. Crit Care 2015;19:142"
+  },
+  {
+   "id": "cad-lt",
+   "nom": "Score CAD-LT (coronaropathie avant transplantation hépatique)",
+   "categorie": "Hépatologie",
+   "description": "Risque de coronaropathie significative (nécessitant une revascularisation) chez le candidat à la transplantation hépatique, et bilan coronarien à réaliser avant l'inscription.",
+   "mots_cles": "CAD-LT CADLT coronaropathie coronarographie transplantation hépatique greffe foie bilan pré-greffe échographie de stress test non invasif ischémie Rachwan",
+   "items": [
+    {
+     "id": "age",
+     "label": "Âge",
+     "type": "choix",
+     "options": [
+      {
+       "label": "< 30 ans",
+       "points": 0
+      },
+      {
+       "label": "30–39 ans",
+       "points": 2
+      },
+      {
+       "label": "40–49 ans",
+       "points": 4
+      },
+      {
+       "label": "50–59 ans",
+       "points": 6
+      },
+      {
+       "label": "60–70 ans",
+       "points": 8
+      },
+      {
+       "label": "> 70 ans",
+       "points": 10
+      }
+     ]
+    },
+    {
+     "id": "sexe",
+     "label": "Sexe",
+     "type": "choix",
+     "options": [
+      {
+       "label": "Homme",
+       "points": 0
+      },
+      {
+       "label": "Femme",
+       "points": -2
+      }
+     ]
+    },
+    {
+     "id": "diab",
+     "label": "Diabète",
+     "type": "choix",
+     "options": [
+      {
+       "label": "Non",
+       "points": 0
+      },
+      {
+       "label": "Oui",
+       "points": 2
+      }
+     ]
+    },
+    {
+     "id": "hta",
+     "label": "Hypertension artérielle",
+     "type": "choix",
+     "options": [
+      {
+       "label": "Non",
+       "points": 0
+      },
+      {
+       "label": "Oui",
+       "points": 2
+      }
+     ]
+    },
+    {
+     "id": "tabac",
+     "label": "Tabagisme cumulé (paquets-années)",
+     "type": "choix",
+     "options": [
+      {
+       "label": "0–20",
+       "points": 0
+      },
+      {
+       "label": "21–40",
+       "points": 1
+      },
+      {
+       "label": "> 40",
+       "points": 2
+      }
+     ]
+    },
+    {
+     "id": "fam",
+     "label": "Antécédent familial de coronaropathie",
+     "type": "choix",
+     "options": [
+      {
+       "label": "Non",
+       "points": 0
+      },
+      {
+       "label": "Oui",
+       "points": 2
+      }
+     ],
+     "aide": "Coronaropathie chez un apparenté du premier degré."
+    },
+    {
+     "id": "perso",
+     "label": "Antécédent personnel de coronaropathie",
+     "type": "choix",
+     "options": [
+      {
+       "label": "Non",
+       "points": 0
+      },
+      {
+       "label": "Oui",
+       "points": 7
+      }
+     ],
+     "aide": "Infarctus du myocarde, angioplastie coronaire ou pontage aorto-coronarien."
+    },
+    {
+     "id": "test",
+     "label": "Résultat du test non invasif (risque intermédiaire, score 4 à 8)",
+     "type": "choix",
+     "options": [
+      {
+       "label": "Probabilité faible de coronaropathie significative",
+       "points": 1
+      },
+      {
+       "label": "Probabilité élevée de coronaropathie significative",
+       "points": 2
+      }
+     ],
+     "facultatif": true,
+     "masquer_points": true,
+     "aide": "À renseigner après le test non invasif (échographie de stress dans l'étude) ; sans effet sur le score."
+    }
+   ],
+   "resultats": [
+    {
+     "label": "Score CAD-LT",
+     "formule": "(age+sexe+diab+hta+tabac+fam+perso)",
+     "unite": "/ 25",
+     "decimales": 0,
+     "interpretation": [
+      {
+       "texte": "Risque faible (−2 à 3)",
+       "niveau": 1,
+       "max": 3
+      },
+      {
+       "texte": "Risque intermédiaire bas (4 à 6)",
+       "niveau": 2,
+       "max": 6
+      },
+      {
+       "texte": "Risque intermédiaire haut (7 à 8)",
+       "niveau": 2,
+       "max": 8
+      },
+      {
+       "texte": "Risque élevé (9 à 25)",
+       "niveau": 3
+      }
+     ]
+    },
+    {
+     "label": "Probabilité de coronaropathie significative",
+     "formule": "100*[0.006, 0.007, 0.01, 0.013, 0.016, 0.021, 0.028, 0.036, 0.046, 0.06, 0.077, 0.098, 0.124, 0.156, 0.195, 0.24, 0.292, 0.35, 0.413, 0.479, 0.546, 0.611, 0.672, 0.728, 0.778, 0.82, 0.856, 0.886][(age+sexe+diab+hta+tabac+fam+perso)+2]",
+     "unite": "%",
+     "decimales": 1
+    },
+    {
+     "label": "Conduite à tenir",
+     "niveau": 1,
+     "masquer_si_vide": true,
+     "formule": "(age+sexe+diab+hta+tabac+fam+perso)<=3 ? 'pas de bilan coronarien complémentaire avant l\\'inscription sur liste' : NaN"
+    },
+    {
+     "label": "Conduite à tenir",
+     "niveau": 2,
+     "masquer_si_vide": true,
+     "formule": "((age+sexe+diab+hta+tabac+fam+perso)>=4 && (age+sexe+diab+hta+tabac+fam+perso)<=8 && !ok(test)) ? 'test non invasif (échographie de stress), puis indiquer son résultat ci-dessus' : NaN"
+    },
+    {
+     "label": "Après le test non invasif",
+     "niveau": 1,
+     "masquer_si_vide": true,
+     "formule": "((age+sexe+diab+hta+tabac+fam+perso)>=4 && (age+sexe+diab+hta+tabac+fam+perso)<=6 && test===1) ? 'probabilité faible et score 4 à 6 : pas de bilan coronarien complémentaire' : NaN"
+    },
+    {
+     "label": "Après le test non invasif",
+     "niveau": 2,
+     "masquer_si_vide": true,
+     "formule": "((age+sexe+diab+hta+tabac+fam+perso)>=7 && (age+sexe+diab+hta+tabac+fam+perso)<=8 && test===1) ? 'probabilité faible et score 7 à 8 : discuter un bilan complémentaire (autre modalité non invasive ou coronarographie) selon le jugement clinique et le risque accepté' : NaN"
+    },
+    {
+     "label": "Après le test non invasif",
+     "niveau": 3,
+     "masquer_si_vide": true,
+     "formule": "((age+sexe+diab+hta+tabac+fam+perso)>=4 && (age+sexe+diab+hta+tabac+fam+perso)<=8 && test===2) ? 'probabilité élevée : coronarographie recommandée' : NaN"
+    },
+    {
+     "label": "Conduite à tenir",
+     "niveau": 3,
+     "masquer_si_vide": true,
+     "formule": "(age+sexe+diab+hta+tabac+fam+perso)>=9 ? 'coronarographie d\\'emblée' : NaN"
+    }
+   ],
+   "note": "Coronaropathie significative : lésion nécessitant une angioplastie ou un pontage. Dans la cohorte de dérivation (1 771 candidats, Indiana University 2010–2019), cet algorithme aurait identifié 97 % des coronaropathies significatives en évitant 57 % des échographies de stress et 44 % des coronarographies. Outil d'aide à la décision : le jugement clinique reste nécessaire.",
+   "reference": "Rachwan RJ et al. J Hepatol 2021;75:142-9 · calculateur officiel cad-lt.com (v2.0)"
   }
  ]
 }
