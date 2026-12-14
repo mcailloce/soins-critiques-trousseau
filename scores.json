@@ -2881,24 +2881,6 @@
       }
      ],
      "aide": "Infarctus du myocarde, angioplastie coronaire ou pontage aorto-coronarien."
-    },
-    {
-     "id": "test",
-     "label": "Résultat du test non invasif (risque intermédiaire, score 4 à 8)",
-     "type": "choix",
-     "options": [
-      {
-       "label": "Probabilité faible de coronaropathie significative",
-       "points": 1
-      },
-      {
-       "label": "Probabilité élevée de coronaropathie significative",
-       "points": 2
-      }
-     ],
-     "facultatif": true,
-     "masquer_points": true,
-     "aide": "À renseigner après le test non invasif (échographie de stress dans l'étude) ; sans effet sur le score."
     }
    ],
    "resultats": [
@@ -2945,25 +2927,13 @@
      "label": "Conduite à tenir",
      "niveau": 2,
      "masquer_si_vide": true,
-     "formule": "((age+sexe+diab+hta+tabac+fam+perso)>=4 && (age+sexe+diab+hta+tabac+fam+perso)<=8 && !ok(test)) ? 'test non invasif (échographie de stress), puis indiquer son résultat ci-dessus' : NaN"
+     "formule": "((age+sexe+diab+hta+tabac+fam+perso)>=4 && (age+sexe+diab+hta+tabac+fam+perso)<=6) ? 'test non invasif (échographie de stress) ; si probabilité élevée de coronaropathie : coronarographie ; si probabilité faible : pas de bilan complémentaire' : NaN"
     },
     {
-     "label": "Après le test non invasif",
-     "niveau": 1,
-     "masquer_si_vide": true,
-     "formule": "((age+sexe+diab+hta+tabac+fam+perso)>=4 && (age+sexe+diab+hta+tabac+fam+perso)<=6 && test===1) ? 'probabilité faible et score 4 à 6 : pas de bilan coronarien complémentaire' : NaN"
-    },
-    {
-     "label": "Après le test non invasif",
+     "label": "Conduite à tenir",
      "niveau": 2,
      "masquer_si_vide": true,
-     "formule": "((age+sexe+diab+hta+tabac+fam+perso)>=7 && (age+sexe+diab+hta+tabac+fam+perso)<=8 && test===1) ? 'probabilité faible et score 7 à 8 : discuter un bilan complémentaire (autre modalité non invasive ou coronarographie) selon le jugement clinique et le risque accepté' : NaN"
-    },
-    {
-     "label": "Après le test non invasif",
-     "niveau": 3,
-     "masquer_si_vide": true,
-     "formule": "((age+sexe+diab+hta+tabac+fam+perso)>=4 && (age+sexe+diab+hta+tabac+fam+perso)<=8 && test===2) ? 'probabilité élevée : coronarographie recommandée' : NaN"
+     "formule": "((age+sexe+diab+hta+tabac+fam+perso)>=7 && (age+sexe+diab+hta+tabac+fam+perso)<=8) ? 'test non invasif (échographie de stress) ; si probabilité élevée de coronaropathie : coronarographie ; si probabilité faible : discuter un bilan complémentaire (autre modalité non invasive ou coronarographie) selon le jugement clinique' : NaN"
     },
     {
      "label": "Conduite à tenir",
